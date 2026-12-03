@@ -94,7 +94,7 @@ export function calculateNigerianPayroll(grossMonthlySalary: number) {
   const craBase = Math.max(200000, annualGross * 0.01);
   const cra = craBase + annualGross * 0.20;
   const taxableAnnualIncome = Math.max(0, annualGross - cra - (employeePension * 12) - (nhf * 12));
-  
+
   // Graduated PITA Bands:
   // First 300k @ 7%, Next 300k @ 11%, Next 500k @ 15%, Next 500k @ 19%, Next 1.6M @ 21%, Above 3.2M @ 24%
   let remaining = taxableAnnualIncome;
@@ -216,10 +216,16 @@ const SEED_STAFF: StaffProfile[] = [
   },
 ];
 
+// ─── Extended Storage Keys ─────────────────────────────────────────────────────
+
 const STORAGE_KEYS = {
   COMPANIES: 'trustline_hr_companies',
   STAFF: 'trustline_hr_staff',
   SESSION: 'trustline_hr_session',
+  PAYROLL_RUNS: 'trustline_hr_payroll_runs',
+  LEAVE_REQUESTS: 'trustline_hr_leave_requests',
+  NOTICES: 'trustline_hr_notices',
+  POLICIES: 'trustline_hr_policies',
 };
 
 // Client-side state persistence
@@ -278,6 +284,14 @@ export const HrStore = {
     companies.push(newCompany);
     if (typeof window !== 'undefined') {
       localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(companies));
+      // Background sync to live Supabase API
+      fetch('/api/hr/company', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      }).catch(() => {
+        // Fallback resilience
+      });
     }
 
     // Auto-create initial Admin staff profile
@@ -339,6 +353,14 @@ export const HrStore = {
     }
     if (typeof window !== 'undefined') {
       localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(all));
+      // Background sync to live Supabase API
+      fetch('/api/hr/staff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(profile),
+      }).catch(() => {
+        // Fallback resilience
+      });
     }
     return profile;
   },
@@ -348,8 +370,72 @@ export const HrStore = {
     const filtered = all.filter((s) => s.id !== id);
     if (typeof window !== 'undefined') {
       localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(filtered));
+      // Background sync delete to live Supabase API
+      fetch(`/api/hr/staff?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      }).catch(() => {
+        // Fallback resilience
+      });
     }
     return true;
+  },
+
+  saveCompany(company: CompanyTenant): CompanyTenant {
+    const all = this.getCompanies();
+    const idx = all.findIndex((c) => c.id === company.id);
+    if (idx >= 0) {
+      all[idx] = company;
+    } else {
+      all.unshift(company);
+    }
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(all));
+      fetch('/api/hr/company', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(company),
+      }).catch(() => {});
+    }
+    return company;
+  },
+
+  deleteCompany(id: string): boolean {
+    const filtered = this.getCompanies().filter((c) => c.id !== id);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(filtered));
+    }
+    return true;
+  },
+
+  async syncFromSupabase(companyId?: string): Promise<void> {
+    if (typeof window === 'undefined') return;
+    try {
+      const url = companyId ? `/api/hr/staff?companyId=${encodeURIComponent(companyId)}` : '/api/hr/staff';
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data?.success && Array.isArray(data.staff) && data.staff.length > 0) {
+        const mapped: StaffProfile[] = data.staff.map((s: any) => ({
+          id: s.id,
+          companyId: s.company_id,
+          name: s.name,
+          email: s.email,
+          phone: s.phone || '',
+          role: s.role || 'Staff',
+          department: s.department || 'General',
+          employmentType: s.employment_type || 'Full-time',
+          salary: Number(s.salary) || 0,
+          status: s.status || 'Active',
+          taxState: s.tax_state || 'Lagos (LIRS)',
+          pensionPin: s.pension_pin,
+          nhfNumber: s.nhf_number,
+          startDate: s.start_date || new Date().toISOString().split('T')[0],
+          createdAt: s.created_at || new Date().toISOString(),
+        }));
+        localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(mapped));
+      }
+    } catch {
+      // Offline or network error - retain local storage
+    }
   },
 
   getSession(): HrAuthSession | null {
@@ -389,3 +475,865 @@ export const HrStore = {
     }
   },
 };
+
+
+// ============================================================
+// NEW TYPES — HR Center Extended Modules
+// ============================================================
+
+export interface PayrollEntry {
+  staffId: string;
+  staffName: string;
+  department: string;
+  grossSalary: number;
+  employeePension: number;
+  employerPension: number;
+  nhf: number;
+  monthlyPaye: number;
+  totalDeductions: number;
+  netPay: number;
+}
+
+export interface PayrollRun {
+  id: string;
+  companyId: string;
+  period: string; // "YYYY-MM"
+  entries: PayrollEntry[];
+  totalGross: number;
+  totalNet: number;
+  totalPaye: number;
+  totalPension: number;
+  createdAt: string;
+}
+
+export type LeaveType = 'Annual' | 'Sick' | 'Maternity' | 'Paternity' | 'Compassionate' | 'Unpaid';
+export type LeaveStatus = 'Pending' | 'Approved' | 'Declined';
+
+export interface LeaveRequest {
+  id: string;
+  companyId: string;
+  staffId: string;
+  staffName: string;
+  type: LeaveType;
+  startDate: string;
+  endDate: string;
+  days: number;
+  reason: string;
+  status: LeaveStatus;
+  adminNote?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface AttendanceRecord {
+  id: string;
+  companyId: string;
+  staffId: string;
+  staffName: string;
+  date: string; // YYYY-MM-DD
+  clockIn?: string; // ISO timestamp
+  clockOut?: string; // ISO timestamp
+  status: 'Present' | 'Absent' | 'Late' | 'Half-Day' | 'Remote';
+  notes?: string;
+}
+
+export interface HRNotice {
+  id: string;
+  companyId: string;
+  title: string;
+  content: string;
+  targetDepartment: string; // department name or 'All'
+  isPinned: boolean;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface HRTicket {
+  id: string;
+  companyId: string;
+  staffId: string;
+  staffName: string;
+  type: 'Payroll Query' | 'Leave Issue' | 'IT Support' | 'HR Issue' | 'Policy Query' | 'Other';
+  subject: string;
+  description: string;
+  status: 'Open' | 'In Progress' | 'Resolved' | 'Closed';
+  priority: 'Low' | 'Medium' | 'High';
+  createdAt: string;
+  resolvedAt?: string;
+  adminResponse?: string;
+}
+
+export interface CompanyPolicy {
+  id: string;
+  companyId: string;
+  title: string;
+  type: 'Leave Policy' | 'Remote Work' | 'Anti-Harassment' | 'Code of Conduct' | 'NDA' | 'IT Policy' | 'General';
+  content: string;
+  version: string;
+  isActive: boolean;
+  requiresAcknowledgement: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PolicyAcknowledgement {
+  id: string;
+  policyId: string;
+  staffId: string;
+  staffName: string;
+  acknowledgedAt: string;
+}
+
+// ============================================================
+// EXTENDED HrStore — new module storage helpers
+// ============================================================
+
+const EXTENDED_KEYS = {
+  PAYROLL_RUNS: 'trustline_hr_payroll_runs',
+  LEAVE_REQUESTS: 'trustline_hr_leave_requests',
+  ATTENDANCE: 'trustline_hr_attendance',
+  NOTICES: 'trustline_hr_notices',
+  TICKETS: 'trustline_hr_tickets',
+  POLICIES: 'trustline_hr_policies',
+  ACKNOWLEDGEMENTS: 'trustline_hr_acknowledgements',
+};
+
+// ============================================================
+// SEED EXTENDED DATA FOR DEMO / INITIAL EXPERIENCES
+// ============================================================
+const SEED_PAYROLL_RUNS: PayrollRun[] = [
+  {
+    id: 'pr_2026_10',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    period: '2026-10',
+    entries: [
+      {
+        staffId: 's01',
+        staffName: 'Adeola Adeleke',
+        department: 'People Operations',
+        grossSalary: 650000,
+        employeePension: 52000,
+        employerPension: 65000,
+        nhf: 16250,
+        monthlyPaye: 88479,
+        totalDeductions: 156729,
+        netPay: 493271,
+      },
+      {
+        staffId: 's02',
+        staffName: 'Chukwuma Obi',
+        department: 'Operations',
+        grossSalary: 550000,
+        employeePension: 44000,
+        employerPension: 55000,
+        nhf: 13750,
+        monthlyPaye: 69479,
+        totalDeductions: 127229,
+        netPay: 422771,
+      },
+      {
+        staffId: 's03',
+        staffName: 'Fatima Aliyu',
+        department: 'Finance',
+        grossSalary: 480000,
+        employeePension: 38400,
+        employerPension: 48000,
+        nhf: 12000,
+        monthlyPaye: 56179,
+        totalDeductions: 106579,
+        netPay: 373421,
+      },
+    ],
+    totalGross: 1680000,
+    totalNet: 1289463,
+    totalPaye: 214137,
+    totalPension: 302400,
+    createdAt: '2026-10-28T16:00:00Z',
+  },
+];
+
+const SEED_LEAVES: LeaveRequest[] = [
+  {
+    id: 'lev_01',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    staffId: 's01',
+    staffName: 'Adeola Adeleke',
+    type: 'Annual',
+    startDate: '2026-12-20',
+    endDate: '2026-12-24',
+    days: 5,
+    reason: 'Year-end family recess and rejuvenation',
+    status: 'Approved',
+    adminNote: 'Approved. Handover coverage aligned with Chukwuma Obi.',
+    createdAt: '2026-11-02T10:00:00Z',
+    updatedAt: '2026-11-03T11:00:00Z',
+  },
+  {
+    id: 'lev_02',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    staffId: 's02',
+    staffName: 'Chukwuma Obi',
+    type: 'Paternity',
+    startDate: '2026-11-18',
+    endDate: '2026-11-28',
+    days: 10,
+    reason: 'Newborn delivery care and family support',
+    status: 'Pending',
+    createdAt: '2026-11-10T08:15:00Z',
+  },
+];
+
+const SEED_ATTENDANCE: AttendanceRecord[] = [
+  {
+    id: 'att_01',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    staffId: 's01',
+    staffName: 'Adeola Adeleke',
+    date: new Date().toISOString().split('T')[0],
+    clockIn: '08:24',
+    clockOut: '17:30',
+    status: 'Present',
+    notes: 'Lagos HQ (Victoria Island)',
+  },
+  {
+    id: 'att_02',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    staffId: 's02',
+    staffName: 'Chukwuma Obi',
+    date: new Date().toISOString().split('T')[0],
+    clockIn: '08:45',
+    status: 'Remote',
+    notes: 'Ikeja Depot Site',
+  },
+  {
+    id: 'att_03',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    staffId: 's03',
+    staffName: 'Fatima Aliyu',
+    date: new Date().toISOString().split('T')[0],
+    clockIn: '09:05',
+    status: 'Late',
+    notes: 'Lagos HQ (Victoria Island)',
+  },
+];
+
+const SEED_NOTICES: HRNotice[] = [
+  {
+    id: 'not_01',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    title: 'FY2026 Operational Strategy & Q1 Townhall',
+    content: 'All staff members are invited to our hybrid Q1 kickoff townhall. We will review PenCom compliance milestones, logistics fleet expansion, and new employee health benefits.',
+    targetDepartment: 'All',
+    isPinned: true,
+    createdBy: 'Adeola Adeleke (People Ops)',
+    createdAt: '2026-11-01T09:00:00Z',
+  },
+  {
+    id: 'not_02',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    title: 'LIRS Annual Tax Clearance (TCC) Submissions',
+    content: 'Please verify your Lagos or Ogun State residential addresses in your profile dossier. Annual PAYE Form H1 schedules are currently being finalized.',
+    targetDepartment: 'All',
+    isPinned: false,
+    createdBy: 'Fatima Aliyu (Finance)',
+    createdAt: '2026-11-05T14:30:00Z',
+  },
+];
+
+const SEED_POLICIES: CompanyPolicy[] = [
+  {
+    id: 'pol_01',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    title: 'Hybrid Work & Workplace Attendance Guidelines',
+    type: 'Remote Work',
+    content: 'Guidelines on digital clock-ins, daily core communication hours (9am - 4pm), and hot-desking protocol at our Victoria Island operational center.',
+    version: '1.0',
+    requiresAcknowledgement: true,
+    isActive: true,
+    createdAt: '2026-01-01T08:00:00Z',
+    updatedAt: '2026-01-01T08:00:00Z',
+  },
+  {
+    id: 'pol_02',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    title: 'Statutory Leave & Nigerian Labour Act Compliance Code',
+    type: 'Leave Policy',
+    content: 'Details annual leave entitlement (minimum 20 working days), 12-week paid maternity leave, and sick leave medical certification standards under the Nigerian Labour Act.',
+    version: '1.0',
+    requiresAcknowledgement: true,
+    isActive: true,
+    createdAt: '2026-01-01T08:00:00Z',
+    updatedAt: '2026-01-01T08:00:00Z',
+  },
+  {
+    id: 'pol_03',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    title: 'Nigeria Data Protection Act (NDPA 2023) Staff Privacy Policy',
+    type: 'Code of Conduct',
+    content: 'Outlines the lawful collection, processing, and strict confidentiality of personnel records and biometric data in compliance with NDPA 2023 statutory mandates.',
+    version: '1.0',
+    requiresAcknowledgement: true,
+    isActive: true,
+    createdAt: '2026-01-01T08:00:00Z',
+    updatedAt: '2026-01-01T08:00:00Z',
+  },
+];
+
+const SEED_TICKETS: HRTicket[] = [
+  {
+    id: 'tkt_01',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    staffId: 's01',
+    staffName: 'Adeola Adeleke',
+    type: 'Payroll Query',
+    subject: 'PAYE Tax Relief on Voluntary Pension Contributions',
+    description: 'Could you confirm if the 5% additional voluntary pension contribution is excluded before computing monthly PAYE taxable income?',
+    status: 'In Progress',
+    priority: 'High',
+    adminResponse: 'Under review with Trustline tax advisory team. Will provide updated computation schedule by Friday.',
+    createdAt: '2026-11-08T11:20:00Z',
+  },
+  {
+    id: 'tkt_02',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    staffId: 's03',
+    staffName: 'Fatima Aliyu',
+    type: 'IT Support',
+    subject: 'Request for secondary monitor for tax audit reconciliation',
+    description: 'Need dual-monitor hardware to cross-verify LIRS and FIRS schedules against payroll ledgers simultaneously.',
+    status: 'Resolved',
+    priority: 'Medium',
+    adminResponse: 'Approved and dispatched via logistics provider. Courier tracking code has been emailed.',
+    resolvedAt: '2026-11-09T16:00:00Z',
+    createdAt: '2026-11-06T14:10:00Z',
+  },
+];
+
+const SEED_WALLET: EmployeeWalletRequest[] = [
+  {
+    id: 'wal_01',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    staffId: 's01',
+    staffName: 'Adeola Adeleke',
+    type: 'Salary Advance',
+    amount: 50000,
+    reason: 'Vehicle maintenance and logistics for client site audits',
+    status: 'Disbursed',
+    createdAt: '2026-11-04T12:00:00Z',
+  },
+  {
+    id: 'wal_02',
+    companyId: 'c0a80101-0000-0000-0000-000000000001',
+    staffId: 's02',
+    staffName: 'Chukwuma Obi',
+    type: 'Expense Reimbursement',
+    amount: 32500,
+    reason: 'Fleet diesel fueling emergency replenishment - Ikeja depot',
+    status: 'Pending',
+    createdAt: '2026-11-12T15:45:00Z',
+  },
+];
+
+function getLocalList<T>(key: string, seedFallback?: T[]): T[] {
+  if (typeof window === 'undefined') return seedFallback || [];
+  try {
+    const data = localStorage.getItem(key);
+    if (!data) {
+      if (seedFallback && seedFallback.length > 0) {
+        localStorage.setItem(key, JSON.stringify(seedFallback));
+        return seedFallback;
+      }
+      return [];
+    }
+    return JSON.parse(data);
+  } catch {
+    return seedFallback || [];
+  }
+}
+
+function saveLocalList<T>(key: string, list: T[]): void {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(key, JSON.stringify(list));
+  }
+}
+
+export const HrExtendedStore = {
+  // ---- Payroll Runs ----
+  getPayrollRuns(companyId: string): PayrollRun[] {
+    const list = getLocalList<PayrollRun>(EXTENDED_KEYS.PAYROLL_RUNS, SEED_PAYROLL_RUNS);
+    return list.filter((r) => r.companyId === companyId);
+  },
+  savePayrollRun(run: PayrollRun): void {
+    const all = getLocalList<PayrollRun>(EXTENDED_KEYS.PAYROLL_RUNS, SEED_PAYROLL_RUNS);
+    const idx = all.findIndex((r) => r.id === run.id);
+    if (idx >= 0) all[idx] = run;
+    else all.unshift(run);
+    saveLocalList(EXTENDED_KEYS.PAYROLL_RUNS, all);
+
+    if (typeof window !== 'undefined') {
+      fetch('/api/hr/payroll', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(run),
+      }).catch(() => { });
+    }
+  },
+
+  // ---- Leave Requests ----
+  getLeaveRequests(companyId: string): LeaveRequest[] {
+    const list = getLocalList<LeaveRequest>(EXTENDED_KEYS.LEAVE_REQUESTS, SEED_LEAVES);
+    return list.filter((r) => r.companyId === companyId);
+  },
+  getStaffLeaveRequests(staffId: string): LeaveRequest[] {
+    const list = getLocalList<LeaveRequest>(EXTENDED_KEYS.LEAVE_REQUESTS, SEED_LEAVES);
+    return list.filter((r) => r.staffId === staffId);
+  },
+  saveLeaveRequest(req: LeaveRequest): void {
+    const all = getLocalList<LeaveRequest>(EXTENDED_KEYS.LEAVE_REQUESTS, SEED_LEAVES);
+    const idx = all.findIndex((r) => r.id === req.id);
+    if (idx >= 0) all[idx] = req;
+    else all.unshift(req);
+    saveLocalList(EXTENDED_KEYS.LEAVE_REQUESTS, all);
+
+    if (typeof window !== 'undefined') {
+      fetch('/api/hr/leave', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(req),
+      }).catch(() => { });
+    }
+  },
+  updateLeaveStatus(id: string, status: LeaveStatus, adminNote?: string): void {
+    const all = getLocalList<LeaveRequest>(EXTENDED_KEYS.LEAVE_REQUESTS, SEED_LEAVES);
+    const idx = all.findIndex((r) => r.id === id);
+    if (idx >= 0) {
+      all[idx] = { ...all[idx], status, adminNote, updatedAt: new Date().toISOString() };
+      saveLocalList(EXTENDED_KEYS.LEAVE_REQUESTS, all);
+
+      if (typeof window !== 'undefined') {
+        fetch('/api/hr/leave', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, status, adminNote }),
+        }).catch(() => { });
+      }
+    }
+  },
+  deleteLeaveRequest(id: string): void {
+    const all = getLocalList<LeaveRequest>(EXTENDED_KEYS.LEAVE_REQUESTS, SEED_LEAVES).filter((r) => r.id !== id);
+    saveLocalList(EXTENDED_KEYS.LEAVE_REQUESTS, all);
+
+    if (typeof window !== 'undefined') {
+      fetch(`/api/hr/leave?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      }).catch(() => { });
+    }
+  },
+
+  // ---- Attendance ----
+  getAttendance(companyId: string, month?: string): AttendanceRecord[] {
+    const all = getLocalList<AttendanceRecord>(EXTENDED_KEYS.ATTENDANCE, SEED_ATTENDANCE).filter(
+      (r) => r.companyId === companyId
+    );
+    if (month) return all.filter((r) => r.date.startsWith(month));
+    return all;
+  },
+  saveAttendance(record: AttendanceRecord): void {
+    const all = getLocalList<AttendanceRecord>(EXTENDED_KEYS.ATTENDANCE, SEED_ATTENDANCE);
+    const idx = all.findIndex((r) => r.id === record.id);
+    if (idx >= 0) all[idx] = record;
+    else all.unshift(record);
+    saveLocalList(EXTENDED_KEYS.ATTENDANCE, all);
+
+    if (typeof window !== 'undefined') {
+      fetch('/api/hr/attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record),
+      }).catch(() => { });
+    }
+  },
+
+  // ---- Notices ----
+  getNotices(companyId: string): HRNotice[] {
+    return getLocalList<HRNotice>(EXTENDED_KEYS.NOTICES, SEED_NOTICES)
+      .filter((n) => n.companyId === companyId)
+      .sort((a, b) => {
+        if (a.isPinned && !b.isPinned) return -1;
+        if (!a.isPinned && b.isPinned) return 1;
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+  },
+  saveNotice(notice: HRNotice): void {
+    const all = getLocalList<HRNotice>(EXTENDED_KEYS.NOTICES, SEED_NOTICES);
+    const idx = all.findIndex((n) => n.id === notice.id);
+    if (idx >= 0) all[idx] = notice;
+    else all.unshift(notice);
+    saveLocalList(EXTENDED_KEYS.NOTICES, all);
+
+    if (typeof window !== 'undefined') {
+      fetch('/api/hr/notices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(notice),
+      }).catch(() => { });
+    }
+  },
+  deleteNotice(id: string): void {
+    saveLocalList(
+      EXTENDED_KEYS.NOTICES,
+      getLocalList<HRNotice>(EXTENDED_KEYS.NOTICES, SEED_NOTICES).filter((n) => n.id !== id)
+    );
+
+    if (typeof window !== 'undefined') {
+      fetch(`/api/hr/notices?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      }).catch(() => { });
+    }
+  },
+
+  // ---- HR Tickets ----
+  getTickets(companyId: string): HRTicket[] {
+    return getLocalList<HRTicket>(EXTENDED_KEYS.TICKETS, SEED_TICKETS).filter(
+      (t) => t.companyId === companyId
+    );
+  },
+  saveTicket(ticket: HRTicket): void {
+    const all = getLocalList<HRTicket>(EXTENDED_KEYS.TICKETS, SEED_TICKETS);
+    const idx = all.findIndex((t) => t.id === ticket.id);
+    if (idx >= 0) all[idx] = ticket;
+    else all.unshift(ticket);
+    saveLocalList(EXTENDED_KEYS.TICKETS, all);
+
+    if (typeof window !== 'undefined') {
+      fetch('/api/hr/tickets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(ticket),
+      }).catch(() => { });
+    }
+  },
+  updateTicketStatus(ticketId: string, status: HRTicket['status'], adminResponse?: string): void {
+    const all = getLocalList<HRTicket>(EXTENDED_KEYS.TICKETS, SEED_TICKETS);
+    const idx = all.findIndex((t) => t.id === ticketId);
+    if (idx >= 0) {
+      all[idx] = {
+        ...all[idx],
+        status,
+        adminResponse: adminResponse !== undefined ? adminResponse : all[idx].adminResponse,
+        resolvedAt: status === 'Resolved' || status === 'Closed' ? new Date().toISOString() : all[idx].resolvedAt,
+      };
+      saveLocalList(EXTENDED_KEYS.TICKETS, all);
+
+      if (typeof window !== 'undefined') {
+        fetch('/api/hr/tickets', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: ticketId, status, adminResponse }),
+        }).catch(() => { });
+      }
+    }
+  },
+
+  // ---- Company-wide Wallet & Expense Claims ----
+  getCompanyWalletRequests(companyId: string): EmployeeWalletRequest[] {
+    return getLocalList<EmployeeWalletRequest>(EMPLOYEE_KEYS.WALLET, SEED_WALLET).filter(
+      (w) => w.companyId === companyId
+    );
+  },
+  updateWalletStatus(requestId: string, status: EmployeeWalletRequest['status']): void {
+    const all = getLocalList<EmployeeWalletRequest>(EMPLOYEE_KEYS.WALLET, SEED_WALLET);
+    const idx = all.findIndex((w) => w.id === requestId);
+    if (idx >= 0) {
+      all[idx] = { ...all[idx], status };
+      saveLocalList(EMPLOYEE_KEYS.WALLET, all);
+
+      if (typeof window !== 'undefined') {
+        fetch('/api/hr/wallet', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: requestId, status }),
+        }).catch(() => { });
+      }
+    }
+  },
+
+  // ---- Company-wide Exit & Offboarding Requests ----
+  getCompanyExitRequests(companyId: string): ExitRequest[] {
+    return getLocalList<ExitRequest>(EMPLOYEE_KEYS.EXIT).filter(
+      (e) => e.companyId === companyId
+    );
+  },
+  updateExitStatus(requestId: string, status: ExitRequest['status']): void {
+    const all = getLocalList<ExitRequest>(EMPLOYEE_KEYS.EXIT);
+    const idx = all.findIndex((e) => e.id === requestId);
+    if (idx >= 0) {
+      all[idx] = { ...all[idx], status };
+      saveLocalList(EMPLOYEE_KEYS.EXIT, all);
+
+      if (typeof window !== 'undefined') {
+        fetch('/api/hr/offboarding', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: requestId, status }),
+        }).catch(() => { });
+      }
+    }
+  },
+
+  // ---- Policies ----
+  getPolicies(companyId: string): CompanyPolicy[] {
+    return getLocalList<CompanyPolicy>(EXTENDED_KEYS.POLICIES, SEED_POLICIES).filter(
+      (p) => p.companyId === companyId && p.isActive
+    );
+  },
+  savePolicy(policy: CompanyPolicy): void {
+    const all = getLocalList<CompanyPolicy>(EXTENDED_KEYS.POLICIES, SEED_POLICIES);
+    const idx = all.findIndex((p) => p.id === policy.id);
+    if (idx >= 0) all[idx] = policy;
+    else all.unshift(policy);
+    saveLocalList(EXTENDED_KEYS.POLICIES, all);
+
+    if (typeof window !== 'undefined') {
+      fetch('/api/hr/policies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(policy),
+      }).catch(() => { });
+    }
+  },
+
+  // ---- Policy Acknowledgements ----
+  getAcknowledgements(policyId: string): PolicyAcknowledgement[] {
+    return getLocalList<PolicyAcknowledgement>(EXTENDED_KEYS.ACKNOWLEDGEMENTS).filter(
+      (a) => a.policyId === policyId
+    );
+  },
+  saveAcknowledgement(ack: PolicyAcknowledgement): void {
+    const all = getLocalList<PolicyAcknowledgement>(EXTENDED_KEYS.ACKNOWLEDGEMENTS);
+    const idx = all.findIndex((a) => a.id === ack.id);
+    if (idx >= 0) all[idx] = ack;
+    else all.unshift(ack);
+    saveLocalList(EXTENDED_KEYS.ACKNOWLEDGEMENTS, all);
+  },
+
+  // ---- Leave balance helper ----
+  getAnnualLeaveBalance(staffId: string, year: string): number {
+    const DEFAULT_ANNUAL_DAYS = 20; // Nigerian Labour Act minimum
+    const used = getLocalList<LeaveRequest>(EXTENDED_KEYS.LEAVE_REQUESTS)
+      .filter(
+        (r) =>
+          r.staffId === staffId &&
+          r.type === 'Annual' &&
+          r.status === 'Approved' &&
+          r.startDate.startsWith(year)
+      )
+      .reduce((sum, r) => sum + r.days, 0);
+    return Math.max(0, DEFAULT_ANNUAL_DAYS - used);
+  },
+
+  // ---- Cross-Tenant Super Admin Aggregations ----
+  getAllPayrollRuns(): PayrollRun[] {
+    return getLocalList<PayrollRun>(EXTENDED_KEYS.PAYROLL_RUNS, SEED_PAYROLL_RUNS);
+  },
+  getAllLeaveRequests(): LeaveRequest[] {
+    return getLocalList<LeaveRequest>(EXTENDED_KEYS.LEAVE_REQUESTS, SEED_LEAVES);
+  },
+  getAllTickets(): HRTicket[] {
+    return getLocalList<HRTicket>(EXTENDED_KEYS.TICKETS, SEED_TICKETS);
+  },
+  deleteTicket(ticketId: string): void {
+    const remaining = getLocalList<HRTicket>(EXTENDED_KEYS.TICKETS, SEED_TICKETS).filter(
+      (t) => t.id !== ticketId
+    );
+    saveLocalList(EXTENDED_KEYS.TICKETS, remaining);
+  },
+  getAllWalletRequests(): EmployeeWalletRequest[] {
+    return getLocalList<EmployeeWalletRequest>(EMPLOYEE_KEYS.WALLET, SEED_WALLET);
+  },
+  getAllExitRequests(): ExitRequest[] {
+    return getLocalList<ExitRequest>(EMPLOYEE_KEYS.EXIT);
+  },
+};
+
+// ============================================================
+// EMPLOYEE PORTAL STATE & AUTH MANAGEMENT
+// ============================================================
+
+export interface EmployeeSession {
+  employee: StaffProfile;
+  company: CompanyTenant;
+  loginAt: string;
+}
+
+export interface EmployeeWalletRequest {
+  id: string;
+  companyId: string;
+  staffId: string;
+  staffName: string;
+  type: 'Salary Advance' | 'Expense Reimbursement' | 'Medical Allowance' | 'Travel Stipend';
+  amount: number;
+  reason: string;
+  status: 'Pending' | 'Approved' | 'Disbursed' | 'Declined';
+  createdAt: string;
+}
+
+export interface CompanyAgreement {
+  id: string;
+  companyId: string;
+  staffId: string;
+  staffName: string;
+  title: string;
+  type: 'Employment Contract' | 'Non-Disclosure Agreement (NDA)' | 'Offer Letter' | 'Equipment Agreement';
+  status: 'Signed' | 'Pending Signature';
+  signedAt?: string;
+  documentUrl?: string;
+  createdAt: string;
+}
+
+export interface ExitRequest {
+  id: string;
+  companyId: string;
+  staffId: string;
+  staffName: string;
+  resignationDate: string;
+  lastWorkingDay: string;
+  reason: string;
+  feedback?: string;
+  status: 'Submitted' | 'Under Review' | 'Approved' | 'Completed';
+  createdAt: string;
+}
+
+const EMPLOYEE_KEYS = {
+  SESSION: 'trustline_hr_employee_session',
+  WALLET: 'trustline_hr_wallet_requests',
+  AGREEMENTS: 'trustline_hr_agreements',
+  EXIT: 'trustline_hr_exit_requests',
+};
+
+export const EmployeeStore = {
+  getSession(): EmployeeSession | null {
+    if (typeof window === 'undefined') return null;
+    try {
+      const data = localStorage.getItem(EMPLOYEE_KEYS.SESSION);
+      if (data) return JSON.parse(data);
+
+      // Default demo employee session (Adeola Adeleke from Apex Logistics)
+      const companies = HrStore.getCompanies();
+      const demoCompany = companies[0] || SEED_COMPANY;
+      const staffList = HrStore.getStaff(demoCompany.id);
+      const demoStaff = staffList[0] || SEED_STAFF[0];
+
+      if (demoStaff && demoCompany) {
+        const defaultSession: EmployeeSession = {
+          employee: demoStaff,
+          company: demoCompany,
+          loginAt: new Date().toISOString(),
+        };
+        localStorage.setItem(EMPLOYEE_KEYS.SESSION, JSON.stringify(defaultSession));
+        return defaultSession;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  },
+
+  saveSession(session: EmployeeSession): void {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(EMPLOYEE_KEYS.SESSION, JSON.stringify(session));
+    }
+  },
+
+  clearSession(): void {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(EMPLOYEE_KEYS.SESSION);
+    }
+  },
+
+  login(email: string, subdomain?: string): { success: boolean; session?: EmployeeSession; error?: string } {
+    const cleanEmail = email.toLowerCase().trim();
+    const companies = HrStore.getCompanies();
+
+    let targetCompany: CompanyTenant | undefined;
+    if (subdomain) {
+      targetCompany = HrStore.findCompanyBySubdomain(subdomain);
+    }
+
+    const allStaff = HrStore.getStaff(targetCompany?.id);
+    const matchedEmployee = allStaff.find((s) => s.email.toLowerCase() === cleanEmail);
+
+    if (!matchedEmployee) {
+      return {
+        success: false,
+        error: `No employee profile found for "${cleanEmail}". Contact your HR Administrator.`,
+      };
+    }
+
+    const company = targetCompany || HrStore.findCompanyById(matchedEmployee.companyId) || companies[0];
+
+    const session: EmployeeSession = {
+      employee: matchedEmployee,
+      company,
+      loginAt: new Date().toISOString(),
+    };
+
+    this.saveSession(session);
+    return { success: true, session };
+  },
+
+  // Wallet / Reimbursements
+  getWalletRequests(staffId: string): EmployeeWalletRequest[] {
+    return getLocalList<EmployeeWalletRequest>(EMPLOYEE_KEYS.WALLET).filter((w) => w.staffId === staffId);
+  },
+  saveWalletRequest(req: EmployeeWalletRequest): void {
+    const all = getLocalList<EmployeeWalletRequest>(EMPLOYEE_KEYS.WALLET);
+    all.unshift(req);
+    saveLocalList(EMPLOYEE_KEYS.WALLET, all);
+  },
+
+  // Agreements
+  getAgreements(staffId: string): CompanyAgreement[] {
+    const list = getLocalList<CompanyAgreement>(EMPLOYEE_KEYS.AGREEMENTS).filter((a) => a.staffId === staffId);
+    if (list.length === 0) {
+      // Seed default contract & NDA for employee preview
+      const seedAgreements: CompanyAgreement[] = [
+        {
+          id: `agr_1_${staffId}`,
+          companyId: 'default',
+          staffId,
+          staffName: 'Employee',
+          title: 'Standard Employment Agreement (Indefinite Term)',
+          type: 'Employment Contract',
+          status: 'Signed',
+          signedAt: '2024-03-01T10:00:00Z',
+          createdAt: '2024-03-01T09:00:00Z',
+        },
+        {
+          id: `agr_2_${staffId}`,
+          companyId: 'default',
+          staffId,
+          staffName: 'Employee',
+          title: 'Mutual Non-Disclosure & Intellectual Property Assignment',
+          type: 'Non-Disclosure Agreement (NDA)',
+          status: 'Signed',
+          signedAt: '2024-03-01T10:05:00Z',
+          createdAt: '2024-03-01T09:00:00Z',
+        },
+      ];
+      return seedAgreements;
+    }
+    return list;
+  },
+
+  // Exit requests
+  getExitRequests(staffId: string): ExitRequest[] {
+    return getLocalList<ExitRequest>(EMPLOYEE_KEYS.EXIT).filter((e) => e.staffId === staffId);
+  },
+  saveExitRequest(req: ExitRequest): void {
+    const all = getLocalList<ExitRequest>(EMPLOYEE_KEYS.EXIT);
+    all.unshift(req);
+    saveLocalList(EMPLOYEE_KEYS.EXIT, all);
+  },
+};
+

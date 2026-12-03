@@ -1,14 +1,19 @@
 import { cookies } from 'next/headers';
 
 const ADMIN_COOKIE = 'admin_session';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const ENV_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const DEV_FALLBACK_PASSWORD = process.env.NODE_ENV !== 'production' ? 'demo123' : '';
 
 export function getAdminPassword(): string {
-  return ADMIN_PASSWORD;
+  return ENV_ADMIN_PASSWORD || DEV_FALLBACK_PASSWORD;
 }
 
 export function isAdminAuthConfigured(): boolean {
-  return Boolean(ADMIN_PASSWORD);
+  return Boolean(getAdminPassword());
+}
+
+export function isUsingDevFallbackPassword(): boolean {
+  return !ENV_ADMIN_PASSWORD && process.env.NODE_ENV !== 'production';
 }
 
 export async function setAdminSession(): Promise<void> {

@@ -1,145 +1,148 @@
 "use client";
 
 import { useState } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
+import * as RadixDialog from '@radix-ui/react-dialog';
 import NavigationMenu from '@/components/ui/NavigationMenu';
 import Dialog, { DialogContent, DialogTrigger } from '@/components/ui/Dialog';
 import HrAuthModal from '@/components/hr/HrAuthModal';
 import TrustlineLogo from '@/icon_1.png';
 
-const HR_CENTER_URL = '/hr/auth';
-
-const navLinkClass =
-  'text-sm font-medium text-trust-blue hover:text-brand-gold transition-colors';
-
 const navLinks: { href: string; label: string; external?: boolean }[] = [
+  { href: '/', label: 'Home' },
   { href: '/#who-we-serve', label: 'Clients' },
   { href: '/#practice-areas', label: 'Services' },
-  { href: '/people-shield', label: 'People Shield™' },
   { href: '/recruitment', label: 'Recruitment' },
-  { href: '/hr/auth', label: 'HR Center' },
+  { href: '/people-shield', label: 'People Shield™' },
+  { href: '/blog', label: 'Blog' },
 ];
 
 export default function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isHrModalOpen, setIsHrModalOpen] = useState(false);
   const [hrModalTab, setHrModalTab] = useState<'signup' | 'login'>('signup');
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_1px_4px_rgba(0,0,0,0.03)] transition-all duration-200">
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main">
-        <div className="flex items-center justify-between h-20 gap-4">
-          <div className="flex-shrink-0 flex items-center gap-3 min-w-0">
-            <a
-              href="#top"
-              className="flex items-center gap-3 group min-w-0"
-              aria-label="Back to top"
+        <div className="flex items-center justify-between h-20 gap-3 sm:gap-4">
+          {/* Logo & Brand Name */}
+          <div className="flex-shrink-0 flex items-center min-w-0">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 sm:gap-3 group min-w-0"
+              aria-label="Trustline Professional Services Ltd - Home"
             >
               <Image
                 src={TrustlineLogo}
                 alt="Trustline Professional Services Ltd logo"
                 width={40}
                 height={40}
-                className="h-10 w-10 object-contain flex-shrink-0"
+                className="h-9 w-9 sm:h-10 sm:w-10 object-contain flex-shrink-0"
                 priority
               />
-              <span className="text-lg sm:text-xl lg:text-2xl font-display font-bold text-trust-blue group-hover:text-brand-gold transition-colors truncate">
-                Trustline Professional Services Ltd
+              <span className="text-base sm:text-lg lg:text-xl font-display font-bold text-trust-blue group-hover:text-brand-gold transition-colors tracking-tight truncate">
+                <span className="hidden md:inline">Trustline Professional Services Ltd</span>
+                <span className="hidden sm:inline md:hidden">Trustline Services</span>
+                <span className="sm:hidden">Trustline</span>
               </span>
-            </a>
+            </Link>
           </div>
 
-          <div className="hidden lg:flex items-center gap-6 xl:gap-8 flex-1 justify-end">
+          {/* Desktop Navigation Links & Action Buttons */}
+          <div className="hidden lg:flex items-center gap-5 xl:gap-7 flex-1 justify-end">
             <NavigationMenu links={navLinks} />
-            <div className="flex items-center gap-3 border-l border-gray-200 pl-6 ml-2">
-              <button
-                onClick={() => {
-                  setHrModalTab('login');
-                  setIsHrModalOpen(true);
-                }}
-                className="text-sm font-semibold text-trust-blue hover:text-brand-gold transition-colors"
+            <div className="flex items-center gap-3 border-l border-gray-200 pl-5 ml-1">
+              <Link
+                href="/login"
+                className="text-xs sm:text-sm font-semibold text-trust-blue hover:text-brand-gold transition-colors"
               >
                 Log In
-              </button>
+              </Link>
               <button
                 onClick={() => {
                   setHrModalTab('signup');
                   setIsHrModalOpen(true);
                 }}
-                className="px-4 py-2 text-sm font-semibold rounded-lg bg-trust-blue text-white hover:bg-trust-blue/90 transition-all shadow-sm flex items-center gap-1.5"
+                className="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-full bg-trust-blue text-white hover:bg-trust-blue/90 transition-all shadow-sm flex items-center gap-1.5"
               >
                 <span>HR Center</span>
               </button>
             </div>
           </div>
 
+          {/* Mobile Menu Trigger & Controlled Dialog */}
           <div className="flex lg:hidden items-center gap-2">
-            <Dialog>
+            <Dialog open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <DialogTrigger asChild>
-                <button className="text-trust-blue p-2" aria-label="Open menu">
+                <button
+                  className="text-trust-blue p-2 rounded-lg hover:bg-slate-100 transition-colors"
+                  aria-label="Open navigation menu"
+                >
                   <Menu className="h-6 w-6" />
                 </button>
               </DialogTrigger>
 
-              <DialogContent>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <a href="/" onClick={() => { }} className="flex items-center gap-3">
-                      <Image src={TrustlineLogo} alt="logo" width={32} height={32} className="h-8 w-8" />
-                      <span className="font-display font-bold text-trust-blue">Trustline</span>
-                    </a>
-                    <button onClick={() => { }} aria-label="Close" className="text-trust-blue"><X className="h-5 w-5" /></button>
+              <DialogContent className="z-50 border border-slate-200/90">
+                <div className="space-y-5">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                    <Link
+                      href="/"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="flex items-center gap-2.5"
+                    >
+                      <Image src={TrustlineLogo} alt="logo" width={32} height={32} className="h-8 w-8 object-contain" />
+                      <span className="font-display font-bold text-trust-blue text-base">Trustline</span>
+                    </Link>
+                    <RadixDialog.Close asChild>
+                      <button
+                        aria-label="Close menu"
+                        className="p-1 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </RadixDialog.Close>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-1">
                     {navLinks.map((link) => (
-                      <a key={link.label} href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined} className="block text-trust-blue font-medium py-2">
+                      <Link
+                        key={link.label}
+                        href={link.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block px-3 py-2.5 rounded-lg text-slate-800 font-medium hover:bg-slate-50 hover:text-trust-blue transition-colors text-sm"
+                      >
                         {link.label}
-                      </a>
+                      </Link>
                     ))}
                   </div>
 
-                  <div className="pt-2 flex flex-col gap-3">
-                    <a href="/login" className="block w-full text-center text-trust-blue font-semibold py-2.5 border border-gray-200 rounded-lg">
+                  <div className="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
+                    <Link
+                      href="/login"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="block w-full text-center text-trust-blue font-semibold py-2.5 border border-slate-200 rounded-full text-sm hover:bg-slate-50 transition-colors"
+                    >
                       Log In
-                    </a>
-                    <a href="/signup" className="block w-full text-center bg-trust-blue text-white font-semibold py-2.5 rounded-lg shadow-sm">
-                      Sign Up
-                    </a>
+                    </Link>
+                    <button
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        setHrModalTab('signup');
+                        setIsHrModalOpen(true);
+                      }}
+                      className="block w-full text-center bg-trust-blue text-white font-semibold py-2.5 rounded-full shadow-sm text-sm hover:bg-trust-blue/90 transition-colors"
+                    >
+                      Register Company (HR Center)
+                    </button>
                   </div>
-
                 </div>
               </DialogContent>
             </Dialog>
           </div>
         </div>
-
-        {isMenuOpen && (
-          <div className="lg:hidden pb-4 space-y-4 border-t border-border-grey pt-4">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
-                className="block text-trust-blue font-medium hover:text-brand-gold transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {link.label}
-              </a>
-            ))}
-
-            <div className="pt-2 flex flex-col gap-3">
-              <a href="/login" className="block w-full text-center text-trust-blue font-semibold py-2 border border-gray-200 rounded-md">
-                Log In
-              </a>
-              <a href="/signup" className="block w-full text-center bg-trust-blue text-white font-semibold py-2 rounded-md">
-                Sign Up
-              </a>
-            </div>
-          </div>
-        )}
       </nav>
 
       <HrAuthModal

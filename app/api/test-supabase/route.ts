@@ -3,29 +3,62 @@ import { createClient } from '@supabase/supabase-js';
 
 export async function GET() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const keyToUse = serviceRoleKey || anonKey;
 
-  if (!supabaseUrl || !supabaseKey) {
-    return NextResponse.json({ error: 'Supabase credentials not found in environment variables.' }, { status: 500 });
+  if (!supabaseUrl || !keyToUse) {
+    return NextResponse.json(
+      {
+        connected: false,
+        error: 'Supabase credentials not found in environment variables (.env.local).',
+        hint: 'Add NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to your .env.local',
+      },
+      { status: 500 }
+    );
   }
 
-  const supabase = createClient(supabaseUrl, supabaseKey);
+  // Masked URL for security
+  const maskedUrl = supabaseUrl.replace(/https?:\/\/([^.]+).*/, 'https://$1.supabase.co');
 
   try {
-    // We try to query the database. Even fetching from a non-existent table or an existing one will confirm connection.
-    // Assuming there might be a 'waitlist' table from the README.
-    const { data, error } = await supabase.from('waitlist').select('*').limit(1);
-    
-    if (error) {
-      // If the error is that the relation doesn't exist, it means we connected but the table isn't there, which still confirms connection.
-      if (error.code === '42P01') {
-        return NextResponse.json({ success: true, message: 'Connected to Supabase successfully, but waitlist table does not exist yet.' });
-      }
-      throw error;
-    }
+    const supabase = createClient(supabaseUrl, keyToUse, {
+      auth: { persistSession: false },
+    });
 
-    return NextResponse.json({ success: true, data });
+    // Test tables existence
+    const [companiesRes, staffRes, waitlistRes] = await Promise.all([
+      supabase.from('companies').select('id').limit(1),
+      supabase.from('staff_profiles').select('id').limit(1),
+      supabase.from('waitlist_signups').select('id').limit(1),
+    ]);
+
+    const tablesStatus = {
+      companies: !companiesRes.error,
+      staff_profiles: !staffRes.error,
+      waitlist_signups: !waitlistRes.error,
+    };
+
+    const hasAnyTableError = companiesRes.error || staffRes.error || waitlistRes.error;
+
+    return NextResponse.json({
+      connected: true,
+      url: maskedUrl,
+      tables: tablesStatus,
+      migrationStatus: hasAnyTableError
+        ? 'Pending: Run supabase/migrations/complete_schema.sql in your Supabase SQL editor.'
+        : 'All core tables active and verified.',
+    });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message || 'Failed to connect to Supabase' }, { status: 500 });
+    return NextResponse.json(
+      {
+        connected: false,
+        url: maskedUrl,
+        error: err?.message || 'Connection failed',
+        hint: 'Check that your Supabase project is active and that your DNS/URL in .env.local is valid.',
+        schemaScript: 'supabase/migrations/complete_schema.sql',
+      },
+      { status: 200 }
+    );
   }
 }

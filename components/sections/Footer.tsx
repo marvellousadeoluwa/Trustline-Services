@@ -123,8 +123,9 @@ export default function Footer() {
               <ul className="text-sm space-y-1">
                 <li><a href="/privacy" className="underline">Privacy Policy</a></li>
                 <li><a href="/terms" className="underline">Terms of Engagement</a></li>
-                <li><a href="/insights" className="underline">Insights</a></li>
+                <li><a href="/blog" className="underline">Blog & Insights</a></li>
                 <li><a href="/hr/auth" className="underline">HR Center Portal</a></li>
+                <li><a href="/admin" className="underline">Platform Backoffice</a></li>
               </ul>
             </div>
 

@@ -68,21 +68,21 @@ export default function ServicePillars() {
     <Section id="practice-areas" background="white" spacing="lg" className="bg-[#F9FAFB] py-20 lg:py-28 border-b border-slate-200/60">
       <Container size="xl">
         {/* Section Header */}
-        <div className="max-w-2xl mb-16 space-y-3">
+        <div className="max-w-2xl mb-12 sm:mb-16 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-trust-blue text-xs font-semibold uppercase tracking-wider">
             Practice Areas
           </div>
-          <h2 className="text-3xl sm:text-4xl font-display font-semibold text-[#0F2942] tracking-[-0.03em] leading-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold text-[#0F2942] tracking-[-0.03em] leading-tight break-words">
             Specialized Practice Areas Built for Scrutiny
           </h2>
-          <p className="text-base text-slate-600 leading-relaxed tracking-[-0.015em]">
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed tracking-[-0.015em]">
             From diagnostic audits to continuous monitoring and executive talent acquisition, our infrastructure shields your organization from risk.
           </p>
         </div>
 
         {/* Modular Feature Cards Grid */}
         <motion.div
-          className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
           variants={staggerContainer(0.08, 0.05)}
           initial="hidden"
           whileInView="visible"
@@ -96,7 +96,7 @@ export default function ServicePillars() {
             >
               <div
                 id={service.anchorId}
-                className="group h-full bg-white rounded-xl border border-slate-200/80 p-7 flex flex-col justify-between transition-all duration-200 hover:border-slate-300 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-0.5"
+                className="group h-full bg-white rounded-xl border border-slate-200/80 p-5 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:border-slate-300 hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-0.5"
               >
                 <div className="space-y-4">
                   {/* Top Bar with Number & Icon */}

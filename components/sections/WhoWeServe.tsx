@@ -11,28 +11,28 @@ const clientProfiles = [
     description: 'Business owners scaling up.',
     focus: 'HR architecture, PAYE and statutory compliance, Company Income Tax (CIT) structure, and pay structures.',
     variant: 'navy' as const,
-    icon: '📈',
+
   },
   {
     title: 'Impact Organizations',
     description: 'NGOs & Micro-enterprises.',
     focus: 'Governance setup & regulatory reporting.',
     variant: 'sky' as const,
-    icon: '🌍',
+
   },
   {
     title: 'Executives & Private Professionals',
     description: 'Executives, expatriates, and high-net-worth individuals.',
     focus: 'Personal income tax, direct assessment, and TCC processing.',
     variant: 'bordered' as const,
-    icon: '🏛️',
+
   },
   {
     title: 'The Modern Workforce',
     description: 'Freelancers, consultants, and remote workers.',
     focus: 'Income declaration, foreign-earnings regularization, and clean tax standing.',
     variant: 'sky' as const,
-    icon: '💼',
+
   },
 ];
 
@@ -65,13 +65,12 @@ export default function WhoWeServe() {
               variants={staggerItem}
             >
               <div
-                className={`h-full rounded-2xl p-7 relative overflow-hidden group/card transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 border ${
-                  profile.variant === 'navy'
-                    ? 'bg-[#003366] border-white/20 shadow-[0_8px_32px_rgba(0,34,68,0.25)]'
-                    : profile.variant === 'sky'
+                className={`h-full rounded-2xl p-7 relative overflow-hidden group/card transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 border ${profile.variant === 'navy'
+                  ? 'bg-[#003366] border-white/20 shadow-[0_8px_32px_rgba(0,34,68,0.25)]'
+                  : profile.variant === 'sky'
                     ? 'bg-[#E6F0FA] border-trust-blue/15 shadow-[0_4px_20px_rgba(0,51,102,0.08)]'
                     : 'bg-white border-gray-200 shadow-[0_4px_20px_rgba(0,51,102,0.06)]'
-                }`}
+                  }`}
               >
                 {/* Glass light sheen */}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/25 via-white/5 to-transparent rounded-[inherit]" />
@@ -84,11 +83,10 @@ export default function WhoWeServe() {
                   <div className="flex items-start gap-4">
                     <span className="text-3xl">{profile.icon}</span>
                     <h3
-                      className={`text-xl font-display font-semibold transition-colors duration-300 ${
-                        profile.variant === 'navy'
-                          ? 'text-white group-hover/card:text-brand-gold'
-                          : 'text-trust-blue group-hover/card:text-brand-gold'
-                      }`}
+                      className={`text-xl font-display font-semibold transition-colors duration-300 ${profile.variant === 'navy'
+                        ? 'text-white group-hover/card:text-brand-gold'
+                        : 'text-trust-blue group-hover/card:text-brand-gold'
+                        }`}
                     >
                       {profile.title}
                     </h3>

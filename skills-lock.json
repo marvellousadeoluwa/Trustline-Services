@@ -115,6 +115,12 @@
       "skillPath": "skills/misc/migrate-to-shoehorn/SKILL.md",
       "computedHash": "7d31e494a384d1a5b88d1dec6e1f50e673ef1a60f7b0b6e92babfbb242f79b62"
     },
+    "modern-web-guidance": {
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "computedHash": "b1bf4e291a703d3bde93ee41f06303e7fb860a9c26b35bd787e9477e1c12bd28"
+    },
     "page-builder": {
       "source": "kostja94/pagina",
       "sourceType": "github",
