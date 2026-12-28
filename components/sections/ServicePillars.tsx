@@ -46,9 +46,9 @@ const services = [
   {
     number: '05',
     icon: <ShieldCheck className="w-5 h-5 text-brand-gold" />,
-    title: 'People Shield™ Continuous Protection',
+    title: 'People Shield Retainer',
     description:
-      'Continuous workforce compliance monitoring, risk flagging, statutory regulatory updates, and quarterly board-ready audit reporting.',
+      'Built for 10–250 staff SMEs: includes an onboarding compliance audit, monthly PAYE/PenCom/NSITF calendar tracking, contract registers, and quarterly board RAG reports.',
     anchorId: 'people-shield',
     href: '/people-shield',
   },

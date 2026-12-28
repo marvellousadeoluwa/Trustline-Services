@@ -159,7 +159,7 @@ export default function BlogIndexPage() {
                 href="/people-shield"
                 className="px-3 py-1 rounded-full bg-white border border-slate-200/80 hover:border-brand-gold text-slate-600 hover:text-trust-blue transition-colors shadow-xs"
               >
-                People Shield™ →
+                People Shield →
               </Link>
               <Link
                 href="/hr/auth"

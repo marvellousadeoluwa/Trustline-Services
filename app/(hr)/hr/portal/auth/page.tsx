@@ -110,13 +110,17 @@ function EmployeeAuthContent() {
             </div>
 
             <div>
-              <label className="block font-semibold uppercase tracking-wider text-trust-blue mb-1">
+              <label htmlFor="portal-login-email" className="block font-semibold uppercase tracking-wider text-trust-blue mb-1">
                 Your Work Email
               </label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-3 w-4 h-4 text-trust-blue/40" />
                 <input
+                  id="portal-login-email"
+                  name="email"
                   type="email"
+                  autoComplete="username"
+                  spellCheck={false}
                   required
                   placeholder="name@company.ng"
                   value={email}
@@ -127,13 +131,16 @@ function EmployeeAuthContent() {
             </div>
 
             <div>
-              <label className="block font-semibold uppercase tracking-wider text-trust-blue mb-1">
+              <label htmlFor="portal-login-password" className="block font-semibold uppercase tracking-wider text-trust-blue mb-1">
                 Password
               </label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-3 w-4 h-4 text-trust-blue/40" />
                 <input
+                  id="portal-login-password"
+                  name="password"
                   type="password"
+                  autoComplete="current-password"
                   required
                   placeholder="••••••••"
                   value={password}

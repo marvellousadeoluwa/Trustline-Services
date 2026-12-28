@@ -110,7 +110,7 @@ export default function TermsPage() {
                 </p>
                 <div className="space-y-3 text-sm">
                   <div className="p-4 bg-white border border-gray-200 rounded-lg">
-                    <p className="font-semibold text-trust-blue mb-1">People Shield™ Compliance Diagnostics</p>
+                    <p className="font-semibold text-trust-blue mb-1">People Shield Compliance Diagnostics</p>
                     <p className="text-slate-600">Forensic review of employment contracts, company handbooks, PAYE deduction history, pension remittances, and labor law risks under the Nigerian Labour Act.</p>
                   </div>
                   <div className="p-4 bg-white border border-gray-200 rounded-lg">

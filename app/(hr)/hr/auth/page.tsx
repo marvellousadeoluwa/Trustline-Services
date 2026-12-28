@@ -261,19 +261,19 @@ export default function HrAuthPage() {
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-xs font-medium text-trust-blue">Work Email</label>
+                  <label htmlFor="hr-signup-email" className="block text-xs font-medium text-trust-blue">Work Email</label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-3 w-4 h-4 text-trust-blue/40" />
-                    <input type="email" required placeholder="hr@company.com" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)}
+                    <input id="hr-signup-email" name="email" type="email" autoComplete="username" spellCheck={false} required placeholder="hr@company.com" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)}
                       className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-white/90 bg-white/80 text-sm text-trust-blue focus:outline-none focus:ring-2 focus:ring-trust-blue" />
                   </div>
                 </div>
               </div>
               <div className="space-y-1">
-                <label className="block text-xs font-medium text-trust-blue">Password</label>
+                <label htmlFor="hr-signup-password" className="block text-xs font-medium text-trust-blue">Password</label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 w-4 h-4 text-trust-blue/40" />
-                  <input type="password" required minLength={6} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)}
+                  <input id="hr-signup-password" name="password" type="password" autoComplete="new-password" required minLength={6} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)}
                     className="w-full pl-9 pr-3 py-2.5 rounded-lg border border-white/90 bg-white/80 text-sm text-trust-blue focus:outline-none focus:ring-2 focus:ring-trust-blue" />
                 </div>
               </div>
@@ -299,19 +299,19 @@ export default function HrAuthPage() {
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-trust-blue">Work Email</label>
+              <label htmlFor="hr-login-email" className="block text-xs font-semibold uppercase tracking-wider text-trust-blue">Work Email</label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-trust-blue/40" />
-                <input type="email" required placeholder="hr@apexlogistics.ng" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)}
+                <input id="hr-login-email" name="email" type="email" autoComplete="username" spellCheck={false} required placeholder="hr@apexlogistics.ng" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-white/90 bg-white/70 backdrop-blur-md text-sm text-trust-blue placeholder:text-trust-blue/40 focus:outline-none focus:ring-2 focus:ring-trust-blue shadow-inner" />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-trust-blue">Password</label>
+              <label htmlFor="hr-login-password" className="block text-xs font-semibold uppercase tracking-wider text-trust-blue">Password</label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-3.5 w-4 h-4 text-trust-blue/40" />
-                <input type="password" required placeholder="••••••••" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)}
+                <input id="hr-login-password" name="password" type="password" autoComplete="current-password" required placeholder="••••••••" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl border border-white/90 bg-white/70 backdrop-blur-md text-sm text-trust-blue placeholder:text-trust-blue/40 focus:outline-none focus:ring-2 focus:ring-trust-blue shadow-inner" />
               </div>
             </div>

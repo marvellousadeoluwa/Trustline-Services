@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
 import Button from '@/components/ui/Button';
@@ -169,6 +170,13 @@ export default function WaitlistForm() {
                 )}
               </Button>
             </motion.div>
+            <p className="text-xs text-trust-blue/70">
+              Handled under our{' '}
+              <Link href="/privacy" className="font-semibold text-trust-blue underline hover:text-brand-gold">
+                NDPA 2023 Privacy Policy
+              </Link>
+              .
+            </p>
           </motion.form>
         )}
       </AnimatePresence>

@@ -244,7 +244,7 @@ export default function SettingsPanel({ company, session }: SettingsPanelProps) 
 
             <div className="pt-3">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-brand-gold/15 text-brand-gold border border-brand-gold/30">
-                People Shield™ Defensible
+                People Shield Audit-Ready
               </span>
             </div>
           </div>

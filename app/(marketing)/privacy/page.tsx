@@ -110,7 +110,7 @@ export default function PrivacyPage() {
                 </p>
                 <ul className="list-disc pl-6 space-y-2 text-sm">
                   <li>Visitors and users of our corporate website (<code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">trustlineprofessional.com</code>).</li>
-                  <li>Clients, founders, and business leaders engaging our HR advisory, talent recruitment, payroll architecture, or People Shield™ compliance diagnostics.</li>
+                  <li>Clients, founders, and business leaders engaging our HR advisory, talent recruitment, payroll architecture, or People Shield compliance diagnostics.</li>
                   <li>Users, human resources managers, and authorized personnel accessing the <strong>Trustline HR Center Portal</strong> (<code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">[subdomain].trustlineprofessional.com/hr</code>).</li>
                   <li>Job candidates, executives, and specialists submitting curriculum vitae or career profiles for executive search and placement.</li>
                 </ul>

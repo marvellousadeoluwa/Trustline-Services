@@ -366,7 +366,7 @@ const SEED_CONSULTATIONS: ConsultationLead[] = [
     email: 't.bakare@victoriahealth.ng',
     company: 'Victoria Island Diagnostics Ltd',
     phone: '+234 802 555 1900',
-    service: 'People Shield™ Compliance Audit',
+    service: 'People Shield Compliance Audit',
     headcount: '50 - 150 staff',
     message: 'Need a full PenCom & LIRS PAYE reconciliation audit before Q1 statutory returns.',
     status: 'Scheduled',

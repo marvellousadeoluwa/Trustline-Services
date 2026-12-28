@@ -11,19 +11,19 @@ const valueProps = [
     icon: <Shield className="w-6 h-6 text-trust-blue" />,
     title: 'Institutional Grade Governance',
     description:
-      'We are not a "one-man shop." We operate with structured internal governance, multi-layer technical reviews, and strict NDPA 2023 data protection protocols.',
+      'We operate with structured internal governance, multi-layer practitioner reviews, and strict NDPA 2023 data protection controls across every client engagement.',
   },
   {
     icon: <Scale className="w-6 h-6 text-brand-gold" />,
     title: 'The Compliance-First Standard',
     description:
-      'We strictly do not assist with tax evasion, document falsification, or under-declaration. We align your workforce and finances with the letter of Nigerian statutory law.',
+      'Every engagement follows documented statutory methodology under Nigerian tax, pension, and labour law—giving boards transparent, audit-defensible records.',
   },
   {
     icon: <RefreshCw className="w-6 h-6 text-trust-blue" />,
     title: 'Continuity & 6-Year Defensibility',
     description:
-      'Built on institutional systems, not personalities. Your payroll computations and tax records are electronically archived and audit-ready for a minimum of 6 years.',
+      'Built on repeatable institutional systems rather than guesswork. Payroll schedules, filings, and contracts are archived for 6-year statutory audit readiness.',
   },
 ];
 
@@ -45,7 +45,7 @@ export default function ValueProposition() {
             Compliance Without Compromise
           </h2>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed tracking-[-0.015em]">
-            Most &quot;tax consultants&quot; sell you a way to pay less by hiding the truth. We build the peace of mind that comes from structured, legally defensible operations.
+            Our standard is simple: build lasting institutional peace of mind through structured, accurate, and legally defensible tax, HR, and recruitment operations.
           </p>
         </motion.div>
 
@@ -64,24 +64,21 @@ export default function ValueProposition() {
             >
               <div className="h-full rounded-xl border border-slate-200/80 bg-slate-50/50 p-8 flex flex-col justify-between transition-all duration-200 hover:border-slate-300 hover:bg-white hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:-translate-y-0.5">
                 <div className="space-y-4">
-                  {/* Icon Container */}
                   <div className="w-12 h-12 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center shadow-sm">
                     {prop.icon}
                   </div>
 
-                  {/* Title */}
                   <h3 className="text-xl font-semibold text-[#0F2942] tracking-[-0.02em]">
                     {prop.title}
                   </h3>
 
-                  {/* Description */}
                   <p className="text-sm text-slate-600 leading-relaxed tracking-[-0.01em]">
                     {prop.description}
                   </p>
                 </div>
 
                 <div className="pt-6 mt-4 border-t border-slate-200/60 flex items-center text-xs font-semibold text-trust-blue">
-                  <span>Trustline Governance Guarantee</span>
+                  <span>Trustline Governance Standard</span>
                 </div>
               </div>
             </motion.div>

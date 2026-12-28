@@ -150,14 +150,14 @@ function DashboardPanel({
               </p>
               <h3 className="text-xl font-display font-bold text-emerald-700 mt-1 flex items-center gap-1.5">
                 <BadgeCheck className="w-6 h-6" />
-                100% Defensible
+                Audit-Ready
               </h3>
             </div>
             <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
               <FileText className="w-6 h-6" />
             </div>
           </div>
-          <p className="text-xs text-trust-blue/70 mt-3">Protected by People Shield™ standards</p>
+          <p className="text-xs text-trust-blue/70 mt-3">Aligned with People Shield standards</p>
         </div>
       </div>
     </div>

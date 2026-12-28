@@ -14,6 +14,8 @@ import {
   Mail,
   Zap,
   CheckCircle2,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -91,6 +93,7 @@ export default function LoginForm() {
 
   const [email, setEmail] = useState('hr@apexlogistics.ng');
   const [password, setPassword] = useState('demo123');
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [demoLoadingId, setDemoLoadingId] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -457,7 +460,10 @@ export default function LoginForm() {
             <Mail className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
             <Input
               id="email"
+              name="email"
               type="email"
+              autoComplete="username"
+              spellCheck={false}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="hr@apexlogistics.ng"
@@ -480,13 +486,23 @@ export default function LoginForm() {
             <Lock className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
             <Input
               id="password"
-              type="password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
-              className="pl-10 text-xs text-trust-blue"
+              className="pl-10 pr-10 text-xs text-trust-blue"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-3 top-2.5 text-slate-400 hover:text-trust-blue p-0.5 rounded transition-colors"
+            >
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
           </div>
         </div>
 

@@ -8,7 +8,10 @@ import Button from '@/components/ui/Button';
 import { Earth, ArrowUp, Phone, Mail, MapPin } from 'lucide-react';
 import {
   CONTACT_EMAIL,
-  getWhatsAppUrl,
+  DPO_EMAIL,
+  DEFAULT_FIRM_CREDENTIALS,
+  getEmployerWhatsAppUrl,
+  getJobSeekerWhatsAppUrl,
   PHONE_DISPLAY,
 } from '@/lib/site';
 import GooglePreferredButton from '@/components/sections/GooglePreferredButton';
@@ -20,7 +23,8 @@ const socialLinks = [
   { name: 'Instagram', href: 'https://www.instagram.com/trustlineservicesng/', slug: 'instagram' },
 ];
 
-const whatsappUrl = getWhatsAppUrl();
+const whatsappUrl = getEmployerWhatsAppUrl();
+const jobSeekerWhatsappUrl = getJobSeekerWhatsAppUrl();
 
 const contactItems = [
   {
@@ -104,28 +108,49 @@ export default function Footer() {
         <Container size="xl">
           <div className="grid md:grid-cols-4 gap-8 text-white">
             <div>
-              <h4 className="font-semibold mb-2">Firm</h4>
-              <p className="text-sm">Trustline Professional Services Ltd</p>
-              <p className="text-sm italic mt-2">Trustline builds the people, payroll and compliance infrastructure growing Nigerian businesses need to scale safely.</p>
-              <p className="text-sm">RC 9398960 · Incorporated in Nigeria</p>
-              <p className="text-sm">Registered office: Ogun State, Nigeria</p>
-              <p className="text-sm">Operations: Lagos, Nigeria (serving clients nationwide)</p>
+              <h4 className="font-semibold mb-2">Firm &amp; Credentials</h4>
+              <p className="text-sm font-medium">{DEFAULT_FIRM_CREDENTIALS.legalName}</p>
+              <p className="text-xs text-white/80 italic mt-2">
+                People infrastructure, statutory tax &amp; payroll compliance, and vetted leadership recruitment for Nigerian enterprises.
+              </p>
+              <p className="text-xs text-brand-gold font-semibold mt-2">
+                {DEFAULT_FIRM_CREDENTIALS.rcNumber} · Led by {DEFAULT_FIRM_CREDENTIALS.leadPrincipal}
+              </p>
+              <p className="text-xs text-white/80 mt-1">Registered office: {DEFAULT_FIRM_CREDENTIALS.registeredOffice}</p>
+              <p className="text-xs text-white/80">Operations: {DEFAULT_FIRM_CREDENTIALS.operationsHub}</p>
             </div>
 
             <div>
-              <h4 className="font-semibold mb-2">Contact</h4>
+              <h4 className="font-semibold mb-2">Contact &amp; Privacy Desk</h4>
               <p className="text-sm">WhatsApp: {PHONE_DISPLAY}</p>
-              <a className="text-sm underline" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+              <p className="text-xs text-white/80 mt-1">
+                General: <a className="underline hover:text-brand-gold" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+              </p>
+              <p className="text-xs text-white/80 mt-1">
+                DPO (NDPA 2023): <a className="underline hover:text-brand-gold" href={`mailto:${DPO_EMAIL}`}>{DPO_EMAIL}</a>
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                <a href={whatsappUrl} target="_blank" rel="noreferrer" className="underline hover:text-brand-gold">
+                  Employer Briefing
+                </a>
+                <span className="text-white/40">·</span>
+                <a href={jobSeekerWhatsappUrl} target="_blank" rel="noreferrer" className="underline hover:text-brand-gold">
+                  Candidate Network
+                </a>
+              </div>
             </div>
 
             <div>
-              <h4 className="font-semibold mb-2">Links</h4>
+              <h4 className="font-semibold mb-2">Navigation &amp; Governance</h4>
               <ul className="text-sm space-y-1">
-                <li><a href="/privacy" className="underline">Privacy Policy</a></li>
-                <li><a href="/terms" className="underline">Terms of Engagement</a></li>
-                <li><a href="/blog" className="underline">Blog & Insights</a></li>
-                <li><a href="/hr/auth" className="underline">HR Center Portal</a></li>
-                <li><a href="/admin" className="underline">Platform Backoffice</a></li>
+                <li><a href="/about" className="underline hover:text-brand-gold">About &amp; Credentials</a></li>
+                <li><a href="/people-shield" className="underline hover:text-brand-gold">People Shield</a></li>
+                <li><a href="/recruitment" className="underline hover:text-brand-gold">Recruitment (Employers &amp; Talent)</a></li>
+                <li><a href="/privacy" className="underline hover:text-brand-gold">Privacy Policy (NDPA 2023)</a></li>
+                <li><a href="/terms" className="underline hover:text-brand-gold">Terms of Engagement</a></li>
+                <li><a href="/blog" className="underline hover:text-brand-gold">Blog &amp; Insights</a></li>
+                <li><a href="/hr/auth" className="underline hover:text-brand-gold">HR Center Portal</a></li>
+                <li><a href="/admin" className="underline hover:text-brand-gold">Platform Backoffice</a></li>
               </ul>
             </div>
 

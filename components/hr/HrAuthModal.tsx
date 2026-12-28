@@ -364,11 +364,15 @@ export default function HrAuthModal({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-medium text-trust-blue">Work Email</label>
+                    <label htmlFor="modal-signup-email" className="block text-xs font-medium text-trust-blue">Work Email</label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-3 w-4 h-4 text-trust-blue/40" />
                       <input
+                        id="modal-signup-email"
+                        name="email"
                         type="email"
+                        autoComplete="username"
+                        spellCheck={false}
                         required
                         placeholder="hr@company.com"
                         value={adminEmail}
@@ -380,11 +384,14 @@ export default function HrAuthModal({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-medium text-trust-blue">Admin Password</label>
+                  <label htmlFor="modal-signup-password" className="block text-xs font-medium text-trust-blue">Admin Password</label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-3 w-4 h-4 text-trust-blue/40" />
                     <input
+                      id="modal-signup-password"
+                      name="password"
                       type="password"
+                      autoComplete="new-password"
                       required
                       minLength={6}
                       placeholder="••••••••"
@@ -441,13 +448,17 @@ export default function HrAuthModal({
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-trust-blue">
+                <label htmlFor="modal-login-email" className="block text-xs font-semibold uppercase tracking-wider text-trust-blue">
                   Work Email
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3.5 top-3.5 w-4 h-4 text-trust-blue/40" />
                   <input
+                    id="modal-login-email"
+                    name="email"
                     type="email"
+                    autoComplete="username"
+                    spellCheck={false}
                     required
                     placeholder="hr@apexlogistics.ng"
                     value={loginEmail}
@@ -458,13 +469,16 @@ export default function HrAuthModal({
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-trust-blue">
+                <label htmlFor="modal-login-password" className="block text-xs font-semibold uppercase tracking-wider text-trust-blue">
                   Password
                 </label>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-3.5 w-4 h-4 text-trust-blue/40" />
                   <input
+                    id="modal-login-password"
+                    name="password"
                     type="password"
+                    autoComplete="current-password"
                     required
                     placeholder="••••••••"
                     value={loginPassword}

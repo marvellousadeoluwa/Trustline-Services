@@ -15,7 +15,7 @@ const navLinks: { href: string; label: string; external?: boolean }[] = [
   { href: '/#who-we-serve', label: 'Clients' },
   { href: '/#practice-areas', label: 'Services' },
   { href: '/recruitment', label: 'Recruitment' },
-  { href: '/people-shield', label: 'People Shield™' },
+  { href: '/people-shield', label: 'People Shield' },
   { href: '/blog', label: 'Blog' },
 ];
 

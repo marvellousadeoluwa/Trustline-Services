@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import Container from '@/components/ui/Container';
-import { ArrowRight, CheckCircle2, FileText, Sparkles } from 'lucide-react';
+import { ArrowRight, FileText, Lock } from 'lucide-react';
 
 export default function LeadCapture() {
   const [email, setEmail] = useState('');
@@ -70,8 +71,12 @@ export default function LeadCapture() {
             </p>
           )}
 
-          <p className="text-[11px] text-slate-400 pt-2">
-            No spam. Strictly confidential under NDPA 2023 regulations.
+          <p className="text-[11px] text-slate-500 pt-2 inline-flex items-center justify-center gap-1.5 flex-wrap">
+            <Lock className="w-3 h-3 text-brand-gold" />
+            <span>No spam. Strictly confidential under NDPA 2023.</span>
+            <Link href="/privacy" className="text-trust-blue font-semibold underline hover:text-brand-gold">
+              Read Privacy Policy →
+            </Link>
           </p>
         </div>
       </Container>

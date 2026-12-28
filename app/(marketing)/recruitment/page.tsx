@@ -14,7 +14,7 @@ import {
   ChevronRight,
   Home,
 } from 'lucide-react';
-import { CONTACT_EMAIL, getWhatsAppUrl } from '@/lib/site';
+import { CONTACT_EMAIL, DEFAULT_FIRM_CREDENTIALS, getEmployerWhatsAppUrl, getJobSeekerWhatsAppUrl } from '@/lib/site';
 
 export const metadata = {
   title: 'Executive Search & Talent Acquisition | Trustline Professional Services Ltd',
@@ -72,7 +72,8 @@ const vettingSteps = [
 ];
 
 export default function RecruitmentPage() {
-  const whatsappUrl = getWhatsAppUrl("Hello Trustline, I'd like to discuss an Executive Search / Recruitment mandate for my organization.");
+  const whatsappUrl = getEmployerWhatsAppUrl();
+  const candidateWhatsappUrl = getJobSeekerWhatsAppUrl();
 
   return (
     <div className="bg-[#F9FAFB] min-h-screen text-slate-800">
@@ -135,11 +136,11 @@ export default function RecruitmentPage() {
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span>90-Day Placement Guarantee</span>
+                <span>90-Day Placement Warranty</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span>Forensic Background Checks</span>
+                <span>{DEFAULT_FIRM_CREDENTIALS.rcNumber} · Background &amp; Reference Vetted</span>
               </span>
             </div>
           </div>
@@ -162,8 +163,8 @@ export default function RecruitmentPage() {
             </div>
             <div className="bg-white rounded-xl border border-slate-200/80 p-5 sm:p-7 text-center space-y-1.5 shadow-sm">
               <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500">Screening Rigor</span>
-              <p className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#0F2942]">100%</p>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">Verified credentials, regulatory literacy tests, and past supervisor interviews.</p>
+              <p className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#0F2942]">4-Stage</p>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">Verified credentials, regulatory literacy case scenarios, and past supervisor interviews.</p>
             </div>
           </div>
         </Container>
@@ -231,7 +232,7 @@ export default function RecruitmentPage() {
               Our 4-Stage Executive Vetting Protocol
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed tracking-[-0.015em]">
-              Most recruitment agencies forward unverified CVs. Trustline subjects every candidate to practical scenario stress-tests.
+              Trustline subjects every shortlisted candidate to practical Nigerian regulatory case scenarios and direct supervisor verification before interview.
             </p>
           </div>
 
@@ -300,15 +301,51 @@ export default function RecruitmentPage() {
         </Container>
       </Section>
 
+      {/* Dedicated Candidate / Job Seeker Path */}
+      <Section id="job-seekers" spacing="lg" className="bg-[#F9FAFB] py-14 sm:py-16 border-b border-slate-200/60">
+        <Container size="lg" className="px-4 sm:px-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-trust-blue text-xs font-semibold uppercase tracking-wider">
+                For Professionals &amp; Job Seekers
+              </span>
+              <h2 className="text-xl sm:text-2xl font-display font-bold text-[#0F2942]">
+                Looking for Your Next Leadership or Specialist Role?
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Finance, Accounting, HR, Legal, and Operations professionals can submit their CV and credentials for confidential consideration across growth-stage Nigerian employers. Zero fee to candidates.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 shrink-0 w-full md:w-auto">
+              <a
+                href={candidateWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-trust-blue text-white font-semibold text-xs sm:text-sm hover:bg-trust-blue/90 transition-all shadow-sm"
+              >
+                <Phone className="w-4 h-4" />
+                <span>Apply via WhatsApp</span>
+              </a>
+              <a
+                href={`mailto:${CONTACT_EMAIL}?subject=Candidate%20Profile%20Submission`}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-slate-300 text-trust-blue font-semibold text-xs sm:text-sm hover:bg-slate-50 transition-all"
+              >
+                <span>Email CV</span>
+              </a>
+            </div>
+          </div>
+        </Container>
+      </Section>
+
       {/* Call to Action Banner */}
       <section className="bg-[#0F2942] text-white py-14 sm:py-16 lg:py-20">
         <Container size="lg" className="px-4 sm:px-6">
           <div className="text-center space-y-5 sm:space-y-6 max-w-2xl mx-auto">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold tracking-[-0.03em] break-words">
-              Ready to Secure Your Next Key Hire?
+              Employers &amp; Candidates: Start Your Conversation
             </h2>
             <p className="text-slate-300 text-xs sm:text-sm md:text-base leading-relaxed">
-              Schedule a confidential talent consultation with our Human Capital advisory team today.
+              Schedule an employer hiring mandate or explore vetted career opportunities with our Human Capital advisory team ({DEFAULT_FIRM_CREDENTIALS.rcNumber}).
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
@@ -319,15 +356,17 @@ export default function RecruitmentPage() {
                 className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-brand-gold text-trust-blue font-bold text-xs sm:text-sm hover:bg-brand-gold/90 transition-all shadow-md w-full sm:w-auto"
               >
                 <Phone className="w-4 h-4" />
-                <span>Brief Us via WhatsApp</span>
+                <span>Employer Mandate (WhatsApp)</span>
               </a>
-              <Link
-                href="/hr/auth"
+              <a
+                href={candidateWhatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/10 text-white font-semibold text-xs sm:text-sm hover:bg-white/20 border border-white/20 transition-all w-full sm:w-auto"
               >
-                <span>Access HR Center Portal</span>
+                <span>Job Seeker Profile</span>
                 <ArrowRight className="w-4 h-4" />
-              </Link>
+              </a>
             </div>
           </div>
         </Container>

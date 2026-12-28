@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Settings,
   Download,
@@ -10,13 +10,19 @@ import {
   Mail,
   Phone,
   CheckCircle2,
+  Building2,
+  Save,
 } from 'lucide-react';
 import {
   SITE_NAME,
   SITE_URL,
   CONTACT_EMAIL,
+  DPO_EMAIL,
   PHONE_DISPLAY,
   HERO_MEDIA_CONFIG,
+  DEFAULT_FIRM_CREDENTIALS,
+  FirmCredentialsProfile,
+  FirmProfileStore,
 } from '@/lib/site';
 import { HrStore, HrExtendedStore } from '@/lib/hr-center';
 import { BlogStore } from '@/lib/blog-data';
@@ -27,10 +33,22 @@ interface BackofficeSettingsProps {
 
 export default function BackofficeSettings({ onRefresh }: BackofficeSettingsProps) {
   const [notice, setNotice] = useState('');
+  const [profile, setProfile] = useState<FirmCredentialsProfile>(DEFAULT_FIRM_CREDENTIALS);
+
+  useEffect(() => {
+    setProfile(FirmProfileStore.getProfile());
+  }, []);
+
+  const handleSaveCredentials = (e: React.FormEvent) => {
+    e.preventDefault();
+    FirmProfileStore.saveProfile(profile);
+    setNotice('Firm credentials, licensing disclosures, and office details saved.');
+  };
 
   const handleExportSnapshot = () => {
     const snapshot = {
       exportedAt: new Date().toISOString(),
+      firmCredentials: FirmProfileStore.getProfile(),
       companies: HrStore.getCompanies(),
       staff: HrStore.getStaff(),
       payrollRuns: HrExtendedStore.getAllPayrollRuns(),
@@ -75,8 +93,10 @@ export default function BackofficeSettings({ onRefresh }: BackofficeSettingsProp
       'trustline_blog_posts',
       'trustline_blog_subscribers',
       'trustline_consultation_leads',
+      'trustline_firm_credentials_profile',
     ];
     keys.forEach((k) => localStorage.removeItem(k));
+    setProfile(DEFAULT_FIRM_CREDENTIALS);
     onRefresh();
     setNotice('Local demo seed data restored to factory defaults.');
   };
@@ -89,7 +109,7 @@ export default function BackofficeSettings({ onRefresh }: BackofficeSettingsProp
           Platform &amp; Site Configuration
         </h2>
         <p className="text-xs text-slate-500 mt-1">
-          Inspect global site constants, export data backups, and manage local workspace caches.
+          Manage corporate credentials, licensing disclosures, physical address, and platform data backups.
         </p>
       </div>
 
@@ -99,6 +119,107 @@ export default function BackofficeSettings({ onRefresh }: BackofficeSettingsProp
           {notice}
         </div>
       )}
+
+      {/* Editable Firm Credentials & Licensing Disclosures */}
+      <form
+        onSubmit={handleSaveCredentials}
+        className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-display font-bold text-trust-blue flex items-center gap-2">
+            <Building2 className="w-4 h-4 text-brand-gold" />
+            Corporate Credentials, Licences &amp; Physical Address
+          </h3>
+          <span className="text-[11px] font-semibold text-slate-400">
+            Updates client compliance packs
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div>
+            <label htmlFor="cred-principal" className="block font-semibold text-trust-blue mb-1">
+              Lead Principal
+            </label>
+            <input
+              id="cred-principal"
+              type="text"
+              value={profile.leadPrincipal}
+              onChange={(e) => setProfile({ ...profile, leadPrincipal: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-trust-blue"
+            />
+          </div>
+          <div>
+            <label htmlFor="cred-rc" className="block font-semibold text-trust-blue mb-1">
+              CAC Registration Number
+            </label>
+            <input
+              id="cred-rc"
+              type="text"
+              value={profile.rcNumber}
+              onChange={(e) => setProfile({ ...profile, rcNumber: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono text-trust-blue"
+            />
+          </div>
+          <div>
+            <label htmlFor="cred-citn" className="block font-semibold text-trust-blue mb-1">
+              CITN Licence / Membership Ref
+            </label>
+            <input
+              id="cred-citn"
+              type="text"
+              value={profile.citnLicence}
+              onChange={(e) => setProfile({ ...profile, citnLicence: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-trust-blue"
+            />
+          </div>
+          <div>
+            <label htmlFor="cred-cipm" className="block font-semibold text-trust-blue mb-1">
+              CIPM Licence / Membership Ref
+            </label>
+            <input
+              id="cred-cipm"
+              type="text"
+              value={profile.cipmLicence}
+              onChange={(e) => setProfile({ ...profile, cipmLicence: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-trust-blue"
+            />
+          </div>
+          <div>
+            <label htmlFor="cred-recruiter" className="block font-semibold text-trust-blue mb-1">
+              Ministry of Labour Recruiter&apos;s Licence
+            </label>
+            <input
+              id="cred-recruiter"
+              type="text"
+              value={profile.recruiterLicence}
+              onChange={(e) => setProfile({ ...profile, recruiterLicence: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-trust-blue"
+            />
+          </div>
+          <div>
+            <label htmlFor="cred-address" className="block font-semibold text-trust-blue mb-1">
+              Physical Street Address
+            </label>
+            <input
+              id="cred-address"
+              type="text"
+              value={profile.streetAddress}
+              onChange={(e) => setProfile({ ...profile, streetAddress: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-trust-blue"
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end pt-2">
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-trust-blue text-white text-xs font-semibold hover:bg-trust-blue/90 shadow-xs"
+          >
+            <Save className="w-3.5 h-3.5 text-brand-gold" />
+            Save Credential Disclosures
+          </button>
+        </div>
+      </form>
 
       {/* Site Constants Card */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4">
@@ -119,8 +240,10 @@ export default function BackofficeSettings({ onRefresh }: BackofficeSettingsProp
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-2.5">
             <Mail className="w-4 h-4 text-brand-gold shrink-0" />
             <div>
-              <p className="text-[10px] font-semibold uppercase text-slate-400">Official Support Mail</p>
-              <p className="font-semibold text-trust-blue">{CONTACT_EMAIL}</p>
+              <p className="text-[10px] font-semibold uppercase text-slate-400">Support &amp; DPO Mail</p>
+              <p className="font-semibold text-trust-blue">
+                {CONTACT_EMAIL} · {DPO_EMAIL}
+              </p>
             </div>
           </div>
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-2.5">

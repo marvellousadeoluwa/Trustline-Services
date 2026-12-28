@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import Container from '@/components/ui/Container';
 import HeroMedia from '@/components/sections/HeroMedia';
 import { ShieldCheck, ArrowRight } from 'lucide-react';
+import { DEFAULT_FIRM_CREDENTIALS } from '@/lib/site';
 import {
   staggerContainer,
   heroItem,
@@ -34,7 +35,9 @@ export default function Hero() {
             {/* Category / Authority Label */}
             <motion.div variants={heroItem} className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-trust-blue text-[11px] sm:text-xs font-semibold uppercase tracking-wider max-w-full">
               <ShieldCheck className="w-3.5 h-3.5 text-brand-gold flex-shrink-0" />
-              <span className="truncate">People Infrastructure & Tax Compliance</span>
+              <span className="truncate">
+                People Infrastructure &amp; Tax Compliance · {DEFAULT_FIRM_CREDENTIALS.rcNumber}
+              </span>
             </motion.div>
 
             {/* Main Headline */}
@@ -57,10 +60,12 @@ export default function Hero() {
             >
               <div className="flex items-center gap-2">
                 <span className="inline-block w-2 h-2 rounded-full bg-brand-gold animate-pulse flex-shrink-0" />
-                <p className="font-semibold text-xs sm:text-sm text-[#0F2942]">The Trustline Promise</p>
+                <p className="font-semibold text-xs sm:text-sm text-[#0F2942]">
+                  The Trustline Standard · Led by {DEFAULT_FIRM_CREDENTIALS.leadPrincipal}
+                </p>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                No shortcuts. No &quot;creative&quot; accounting. No paper-only HR. We build defensible payroll frameworks, eliminate regulatory exposure, and bulletproof your company against retrospective audits.
+                We build defensible payroll frameworks, compliant HR policies, and vetted leadership teams engineered to eliminate regulatory exposure and withstand statutory audits.
               </p>
             </motion.div>
 
@@ -75,7 +80,7 @@ export default function Hero() {
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
               >
-                <span>Book a Consultation</span>
+                <span>Book Consultation</span>
                 <ArrowRight className="w-4 h-4 ml-2 flex-shrink-0" />
               </motion.a>
               <motion.a
@@ -84,7 +89,7 @@ export default function Hero() {
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
               >
-                Explore People Shield™
+                Explore People Shield
               </motion.a>
               <motion.a
                 href="/hr/auth"
