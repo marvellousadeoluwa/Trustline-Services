@@ -443,7 +443,7 @@ export default function HrAuthModal({
                   </span>
                 </div>
                 <p className="text-xs text-trust-blue/60">
-                  Tip: Leave blank or use <strong>apex</strong> for instant test preview.
+                  Tip: Use <strong>apex</strong> to explore the Prospect Sandbox (sample data), or enter your company&apos;s registered subdomain.
                 </p>
               </div>
 

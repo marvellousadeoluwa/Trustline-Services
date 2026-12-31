@@ -26,6 +26,7 @@ import {
 } from '@/lib/site';
 import { HrStore, HrExtendedStore } from '@/lib/hr-center';
 import { BlogStore } from '@/lib/blog-data';
+import { ProofStore } from '@/lib/proof-data';
 
 interface BackofficeSettingsProps {
   onRefresh: () => void;
@@ -54,6 +55,7 @@ export default function BackofficeSettings({ onRefresh }: BackofficeSettingsProp
       payrollRuns: HrExtendedStore.getAllPayrollRuns(),
       tickets: HrExtendedStore.getAllTickets(),
       blogPosts: BlogStore.getPosts(true),
+      proofContent: ProofStore.getContent(),
       newsletterSubscribers: BlogStore.getSubscribers(),
       consultations: BlogStore.getConsultations(),
     };
@@ -94,6 +96,7 @@ export default function BackofficeSettings({ onRefresh }: BackofficeSettingsProp
       'trustline_blog_subscribers',
       'trustline_consultation_leads',
       'trustline_firm_credentials_profile',
+      'trustline_proof_data',
     ];
     keys.forEach((k) => localStorage.removeItem(k));
     setProfile(DEFAULT_FIRM_CREDENTIALS);
