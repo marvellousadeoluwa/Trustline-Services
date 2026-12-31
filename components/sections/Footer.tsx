@@ -150,6 +150,7 @@ export default function Footer() {
                 <li><a href="/terms" className="underline hover:text-brand-gold">Terms of Engagement</a></li>
                 <li><a href="/blog" className="underline hover:text-brand-gold">Blog &amp; Insights</a></li>
                 <li><a href="/hr/auth" className="underline hover:text-brand-gold">HR Center Portal</a></li>
+                <li><a href="/admin" className="underline hover:text-brand-gold">Platform Backoffice</a></li>
               </ul>
             </div>
 

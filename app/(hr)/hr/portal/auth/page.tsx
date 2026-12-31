@@ -166,14 +166,14 @@ function EmployeeAuthContent() {
             </button>
           </form>
 
-          {/* Prospect Sandbox Preview Helper */}
+          {/* Quick Demo Assist */}
           <div className="pt-2 border-t border-border-grey/50 text-center">
             <button
               type="button"
               onClick={handleDemoFill}
               className="text-[11px] font-semibold text-brand-gold hover:underline"
             >
-              Load Prospect Sandbox Staff (Apex Logistics Sample) →
+              Fill Demo Staff Credentials (Adeola Adeleke @ Apex Logistics) →
             </button>
           </div>
 

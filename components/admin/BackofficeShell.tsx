@@ -17,7 +17,6 @@ import {
   ExternalLink,
   ChevronLeft,
   ChevronRight,
-  Award,
 } from 'lucide-react';
 import {
   HrStore,
@@ -35,17 +34,11 @@ import {
   ConsultationLead,
   NewsletterSubscriber,
 } from '@/lib/blog-data';
-import {
-  ProofStore,
-  ProofContent,
-  DEFAULT_PROOF_CONTENT,
-} from '@/lib/proof-data';
 import { WaitlistEntry } from './AdminDashboard';
 import BackofficeOverview from './panels/BackofficeOverview';
 import BackofficeUsers from './panels/BackofficeUsers';
 import BackofficeCompanies from './panels/BackofficeCompanies';
 import BackofficeBlog from './panels/BackofficeBlog';
-import BackofficeProof from './panels/BackofficeProof';
 import BackofficeTickets from './panels/BackofficeTickets';
 import BackofficeLeads from './panels/BackofficeLeads';
 import BackofficeCompliance from './panels/BackofficeCompliance';
@@ -56,7 +49,6 @@ export type BackofficePanel =
   | 'users'
   | 'companies'
   | 'blog'
-  | 'proof'
   | 'tickets'
   | 'leads'
   | 'compliance'
@@ -70,9 +62,8 @@ const NAV_ITEMS: { panel: BackofficePanel; label: string; Icon: React.FC<{ class
   { panel: 'overview',   label: 'Overview',           Icon: LayoutDashboard },
   { panel: 'users',      label: 'Users & Staff',      Icon: Users },
   { panel: 'companies',  label: 'Companies',          Icon: Building2 },
-  { panel: 'blog',       label: 'Blog CMS',               Icon: BookOpen },
-  { panel: 'proof',      label: 'Proof & Testimonials',   Icon: Award },
-  { panel: 'tickets',    label: 'Global Tickets',         Icon: Ticket },
+  { panel: 'blog',       label: 'Blog CMS',           Icon: BookOpen },
+  { panel: 'tickets',    label: 'Global Tickets',     Icon: Ticket },
   { panel: 'leads',      label: 'Leads & Waitlist',   Icon: Mail },
   { panel: 'compliance', label: 'Payroll & Audit',    Icon: ShieldCheck },
   { panel: 'settings',   label: 'Site Settings',      Icon: Settings },
@@ -94,7 +85,6 @@ export default function BackofficeShell({ initialWaitlist }: BackofficeShellProp
   const [payrollRuns, setPayrollRuns] = useState<PayrollRun[]>([]);
   const [walletRequests, setWalletRequests] = useState<EmployeeWalletRequest[]>([]);
   const [exitRequests, setExitRequests] = useState<ExitRequest[]>([]);
-  const [proofContent, setProofContent] = useState<ProofContent>(DEFAULT_PROOF_CONTENT);
 
   const loadAllData = useCallback(() => {
     setCompanies(HrStore.getCompanies());
@@ -106,7 +96,6 @@ export default function BackofficeShell({ initialWaitlist }: BackofficeShellProp
     setPayrollRuns(HrExtendedStore.getAllPayrollRuns());
     setWalletRequests(HrExtendedStore.getAllWalletRequests());
     setExitRequests(HrExtendedStore.getAllExitRequests());
-    setProofContent(ProofStore.getContent());
   }, []);
 
   useEffect(() => {
@@ -291,10 +280,6 @@ export default function BackofficeShell({ initialWaitlist }: BackofficeShellProp
 
         {activePanel === 'blog' && (
           <BackofficeBlog posts={posts} onRefresh={loadAllData} />
-        )}
-
-        {activePanel === 'proof' && (
-          <BackofficeProof proofContent={proofContent} onRefresh={loadAllData} />
         )}
 
         {activePanel === 'tickets' && (

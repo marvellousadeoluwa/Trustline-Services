@@ -42,29 +42,17 @@ export interface HrAuthSession {
 }
 
 const RESERVED_SUBDOMAINS = new Set([
-  'about',
   'admin',
   'api',
   'app',
   'auth',
-  'blog',
-  'compliance',
   'dashboard',
-  'hr',
   'hrcenter',
-  'login',
   'mail',
-  'people-shield',
-  'portal',
-  'privacy',
-  'recruitment',
   'root',
-  'signup',
   'status',
   'support',
-  'terms',
   'test',
-  'verify',
   'www',
 ]);
 
@@ -259,39 +247,6 @@ export const HrStore = {
   findCompanyBySubdomain(subdomain: string): CompanyTenant | undefined {
     const clean = sanitizeSubdomain(subdomain);
     return this.getCompanies().find((c) => c.subdomain === clean);
-  },
-
-  async fetchCompanyBySubdomain(subdomain: string): Promise<CompanyTenant | undefined> {
-    const clean = sanitizeSubdomain(subdomain);
-    const local = this.findCompanyBySubdomain(clean);
-    if (local) return local;
-    if (typeof window === 'undefined' || !clean) return undefined;
-
-    try {
-      const res = await fetch(`/api/hr/company?subdomain=${encodeURIComponent(clean)}`);
-      const data = await res.json();
-      if (data?.success && data?.company) {
-        const mapped: CompanyTenant = {
-          id: data.company.id,
-          name: data.company.name,
-          subdomain: data.company.subdomain,
-          industry: data.company.industry || 'General Business',
-          companySize: data.company.company_size || '10 - 50 staff',
-          adminEmail: data.company.admin_email || '',
-          adminName: data.company.admin_name || 'HR Admin',
-          createdAt: data.company.created_at || new Date().toISOString(),
-        };
-        const all = this.getCompanies();
-        if (!all.some((c) => c.subdomain === mapped.subdomain)) {
-          all.push(mapped);
-          localStorage.setItem(STORAGE_KEYS.COMPANIES, JSON.stringify(all));
-        }
-        return mapped;
-      }
-    } catch {
-      // Offline / sandbox resilience
-    }
-    return undefined;
   },
 
   findCompanyById(id: string): CompanyTenant | undefined {

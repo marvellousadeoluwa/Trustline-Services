@@ -21,7 +21,6 @@ import {
   HrAuthSession,
   calculateNigerianPayroll,
 } from '@/lib/hr-center';
-import { getMainSiteUrl } from '@/lib/site';
 import HrSidebar, { AdminPanel } from '@/components/hr/HrSidebar';
 import StaffDirectoryPanel from '@/components/hr/panels/StaffDirectory';
 import PayrollPanel from '@/components/hr/panels/PayrollPanel';
@@ -217,12 +216,12 @@ function TopHeader({
               <span>Employee Portal</span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             </Link>
-            <a
-              href={getMainSiteUrl('/')}
+            <Link
+              href="/"
               className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-border-grey text-trust-blue hover:bg-white transition-colors hidden sm:inline-flex"
             >
               Website
-            </a>
+            </Link>
             <button
               onClick={onSwitchSubdomain}
               className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-brand-gold/40 text-brand-gold hover:bg-brand-gold/10 transition-colors hidden sm:inline-flex"
@@ -305,52 +304,42 @@ function HrCenterDashboardContent() {
   const [staffList, setStaffList] = useState<StaffProfile[]>([]);
   const [activePanel, setActivePanel] = useState<AdminPanel>('staff');
 
-  // Load session and company (with async Supabase fallback for cross-device subdomains)
+  // Load session and company
   useEffect(() => {
-    let cancelled = false;
+    let currentSession = HrStore.getSession();
 
-    async function initWorkspace() {
-      let currentSession = HrStore.getSession();
-
-      if (companyQuery) {
-        const match = await HrStore.fetchCompanyBySubdomain(companyQuery);
-        if (match) {
-          currentSession = {
-            user: {
-              id: currentSession?.user?.id || `usr_${Date.now()}`,
-              email: match.adminEmail,
-              name: match.adminName,
-              role: 'admin',
-            },
-            company: match,
-          };
-          HrStore.saveSession(currentSession);
-        }
-      }
-
-      if (cancelled) return;
-
-      if (currentSession) {
-        setSession(currentSession);
-        setCompany(currentSession.company);
-        const staff = HrStore.getStaff(currentSession.company.id);
-        setStaffList(staff);
-
-        HrStore.syncFromSupabase(currentSession.company.id).then(() => {
-          if (!cancelled && currentSession) {
-            const fresh = HrStore.getStaff(currentSession.company.id);
-            setStaffList([...fresh]);
-          }
-        });
-      } else {
-        router.push('/hr/auth');
+    // If query string specifies a different company subdomain, switch to it
+    if (companyQuery) {
+      const match = HrStore.findCompanyBySubdomain(companyQuery);
+      if (match) {
+        currentSession = {
+          user: {
+            id: `usr_${Date.now()}`,
+            email: match.adminEmail,
+            name: match.adminName,
+            role: 'admin',
+          },
+          company: match,
+        };
+        HrStore.saveSession(currentSession);
       }
     }
 
-    initWorkspace();
-    return () => {
-      cancelled = true;
-    };
+    if (currentSession) {
+      setSession(currentSession);
+      setCompany(currentSession.company);
+      const staff = HrStore.getStaff(currentSession.company.id);
+      setStaffList(staff);
+      // Asynchronously sync from live Supabase tables
+      HrStore.syncFromSupabase(currentSession.company.id).then(() => {
+        if (currentSession) {
+          const fresh = HrStore.getStaff(currentSession.company.id);
+          setStaffList([...fresh]);
+        }
+      });
+    } else {
+      router.push('/hr/auth');
+    }
   }, [companyQuery, router]);
 
   const refreshStaff = (comp: CompanyTenant) => {
@@ -376,7 +365,7 @@ function HrCenterDashboardContent() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[#F4F7FB]">
+    <div className="min-h-screen flex bg-[#F4F7FB] -m-8 sm:-m-8">
       {/* ── Sidebar ─────────────────────────────────────────────────────── */}
       <HrSidebar
         activePanel={activePanel}
@@ -388,18 +377,7 @@ function HrCenterDashboardContent() {
       />
 
       {/* ── Main area ───────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen overflow-x-hidden">
-        {company.subdomain === 'apex' && (
-          <div className="bg-amber-50 border-b border-brand-gold/30 px-4 py-1.5 text-[11px] font-medium text-trust-blue flex flex-wrap items-center justify-between gap-2 pl-14 md:pl-6">
-            <span>
-              <strong>Prospect Sandbox Preview:</strong> Viewing sample workspace (Apex Growth Logistics Ltd). Data is stored locally in your browser.
-            </span>
-            <Link href="/hr/auth" className="font-bold text-brand-gold hover:underline shrink-0">
-              Register Your Company →
-            </Link>
-          </div>
-        )}
-
+      <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
         <TopHeader
           company={company}
           session={session}
@@ -407,7 +385,7 @@ function HrCenterDashboardContent() {
           onSwitchSubdomain={() => router.push('/hr/auth')}
         />
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+        <main className="flex-1 overflow-y-auto">
           <PanelRouter
             activePanel={activePanel}
             session={session}

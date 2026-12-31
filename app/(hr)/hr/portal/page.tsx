@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import EmployeeSidebar, { EmployeePanel } from '@/components/hr/portal/EmployeeSidebar';
 import EmployeeTopHeader from '@/components/hr/portal/EmployeeTopHeader';
@@ -21,7 +20,6 @@ import EmployeeExit from '@/components/hr/portal/panels/EmployeeExit';
 import {
   EmployeeSession,
   EmployeeStore,
-  HrStore,
 } from '@/lib/hr-center';
 
 function EmployeePortalContent() {
@@ -32,31 +30,16 @@ function EmployeePortalContent() {
   const [session, setSession] = useState<EmployeeSession | null>(null);
   const [activePanel, setActivePanel] = useState<EmployeePanel>(initialPanel);
   const [loading, setLoading] = useState(true);
-  const companyQuery = searchParams.get('company');
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function initEmployeePortal() {
-      if (companyQuery) {
-        await HrStore.fetchCompanyBySubdomain(companyQuery);
-      }
-      if (cancelled) return;
-
-      const currentSession = EmployeeStore.getSession();
-      if (!currentSession) {
-        router.push(companyQuery ? `/hr/portal/auth?company=${encodeURIComponent(companyQuery)}` : '/hr/portal/auth');
-      } else {
-        setSession(currentSession);
-        setLoading(false);
-      }
+    const currentSession = EmployeeStore.getSession();
+    if (!currentSession) {
+      router.push('/hr/portal/auth');
+    } else {
+      setSession(currentSession);
+      setLoading(false);
     }
-
-    initEmployeePortal();
-    return () => {
-      cancelled = true;
-    };
-  }, [router, companyQuery]);
+  }, [router]);
 
   const handleLogout = () => {
     EmployeeStore.clearSession();
@@ -112,7 +95,7 @@ function EmployeePortalContent() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F4F7FB]">
+    <div className="min-h-screen flex bg-[#F4F7FB] -m-8 sm:-m-8">
       {/* Sidebar */}
       <EmployeeSidebar
         activePanel={activePanel}
@@ -122,25 +105,14 @@ function EmployeePortalContent() {
       />
 
       {/* Main Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
-        {session.company?.subdomain === 'apex' && (
-          <div className="bg-amber-50 border-b border-brand-gold/30 px-4 py-1.5 text-[11px] font-medium text-trust-blue flex flex-wrap items-center justify-between gap-2 pl-14 md:pl-6">
-            <span>
-              <strong>Prospect Sandbox Preview:</strong> Sample Employee Portal ({session.employee.name} @ Apex Growth Logistics Ltd).
-            </span>
-            <Link href="/hr/auth" className="font-bold text-brand-gold hover:underline shrink-0">
-              Deploy Company Workspace →
-            </Link>
-          </div>
-        )}
-
+      <div className="flex-1 flex flex-col min-w-0">
         <EmployeeTopHeader
           session={session}
           onLogout={handleLogout}
           onNavigateNotice={() => setActivePanel('notice-board')}
         />
 
-        <main className="flex-1 overflow-y-auto overflow-x-hidden">
+        <main className="flex-1 overflow-y-auto">
           {renderPanel()}
         </main>
       </div>

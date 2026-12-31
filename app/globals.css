@@ -802,18 +802,6 @@ h1, h2, h3, h4, h5, h6 {
   filter: url(#glass-subtle);
 }
 
-/* Native <dialog> modal scroll containment (per Modern Web Guidance) */
-dialog:modal {
-  overscroll-behavior: contain;
-}
-
-dialog::backdrop {
-  overflow: hidden;
-  overscroll-behavior: contain;
-  background: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(4px);
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
