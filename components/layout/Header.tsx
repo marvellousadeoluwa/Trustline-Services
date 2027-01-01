@@ -43,9 +43,9 @@ export default function Header() {
                 className="h-9 w-9 sm:h-10 sm:w-10 object-contain flex-shrink-0"
                 priority
               />
-              <span className="text-base sm:text-lg lg:text-xl font-display font-bold text-trust-blue group-hover:text-brand-gold transition-colors tracking-tight truncate">
-                <span className="hidden md:inline">Trustline Professional Services Ltd</span>
-                <span className="hidden sm:inline md:hidden">Trustline Services</span>
+              <span className="text-base sm:text-lg xl:text-xl font-display font-bold text-trust-blue group-hover:text-brand-gold transition-colors tracking-tight truncate">
+                <span className="hidden xl:inline">Trustline Professional Services Ltd</span>
+                <span className="hidden sm:inline xl:hidden">Trustline Services</span>
                 <span className="sm:hidden">Trustline</span>
               </span>
             </Link>
@@ -73,8 +73,14 @@ export default function Header() {
             </div>
           </div>
 
-          {/* Mobile Menu Trigger & Controlled Dialog */}
+          {/* Mobile Menu Trigger & Quick Login */}
           <div className="flex lg:hidden items-center gap-2">
+            <Link
+              href="/login"
+              className="px-3 py-1.5 rounded-full border border-slate-200 text-xs font-semibold text-trust-blue hover:bg-slate-50 transition-colors"
+            >
+              Log In
+            </Link>
             <Dialog open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <DialogTrigger asChild>
                 <button

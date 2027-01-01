@@ -29,6 +29,29 @@ export function getJobSeekerWhatsAppUrl(): string {
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://trustlineprofessional.com';
 
+/**
+ * Resolves a marketing path back to the root domain when a user is currently
+ * browsing inside a multi-tenant company subdomain (e.g. apex.trustlineprofessional.com).
+ */
+export function getMainSiteUrl(path: string = '/'): string {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  if (typeof window === 'undefined') {
+    return normalizedPath;
+  }
+  const hostname = window.location.hostname.toLowerCase();
+  if (hostname === 'trustlineprofessional.com' || hostname === 'www.trustlineprofessional.com' || hostname === 'localhost' || hostname === '127.0.0.1') {
+    return normalizedPath;
+  }
+  if (hostname.endsWith('.trustlineprofessional.com')) {
+    return `${SITE_URL.replace(/\/$/, '')}${normalizedPath}`;
+  }
+  if (hostname.endsWith('.localhost')) {
+    const port = window.location.port ? `:${window.location.port}` : '';
+    return `${window.location.protocol}//localhost${port}${normalizedPath}`;
+  }
+  return normalizedPath;
+}
+
 /** Corporate registration, leadership, and statutory licensing disclosures */
 export interface FirmCredentialsProfile {
   legalName: string;

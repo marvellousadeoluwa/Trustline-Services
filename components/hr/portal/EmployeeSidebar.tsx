@@ -23,7 +23,7 @@ import {
   X,
   ShieldCheck,
 } from 'lucide-react';
-import { EmployeeSession } from '@/lib/hr-center';
+import { EmployeeSession, HrStore } from '@/lib/hr-center';
 
 export type EmployeePanel =
   | 'dashboard'
@@ -80,6 +80,10 @@ export default function EmployeeSidebar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const { employee, company } = session;
+  const adminSession = typeof window !== 'undefined' ? HrStore.getSession() : null;
+  const canSwitchToAdmin =
+    company?.subdomain === 'apex' ||
+    (adminSession?.user?.role === 'admin' && adminSession?.company?.id === company?.id);
 
   const handleSelect = (key: EmployeePanel) => {
     onNavigate(key);
@@ -193,7 +197,7 @@ export default function EmployeeSidebar({
 
         {/* Sign Out Footer */}
         <div className="p-3 border-t border-white/10 space-y-2">
-          {(!isIconOnly || isMobile) && (
+          {canSwitchToAdmin && (!isIconOnly || isMobile) && (
             <Link
               href={`/hr?company=${company?.subdomain || 'apex'}`}
               className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[11px] font-semibold text-brand-gold/90 hover:bg-white/5 transition-colors"

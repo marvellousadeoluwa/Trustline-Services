@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react';
-import { EmployeeSession } from '@/lib/hr-center';
+import { EmployeeSession, HrStore } from '@/lib/hr-center';
 
 interface EmployeeTopHeaderProps {
   session: EmployeeSession;
@@ -24,6 +24,10 @@ export default function EmployeeTopHeader({
   onNavigateNotice,
 }: EmployeeTopHeaderProps) {
   const { employee, company } = session;
+  const adminSession = typeof window !== 'undefined' ? HrStore.getSession() : null;
+  const canSwitchToAdmin =
+    company?.subdomain === 'apex' ||
+    (adminSession?.user?.role === 'admin' && adminSession?.company?.id === company?.id);
 
   return (
     <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-xl border-b border-white/60 shadow-sm">
@@ -63,13 +67,15 @@ export default function EmployeeTopHeader({
               <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-brand-gold" />
             </button>
 
-            <Link
-              href={`/hr?company=${company?.subdomain || 'apex'}`}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-brand-gold/40 text-brand-gold hover:bg-brand-gold/10 transition-colors hidden sm:inline-flex items-center gap-1.5"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Admin Portal</span>
-            </Link>
+            {canSwitchToAdmin && (
+              <Link
+                href={`/hr?company=${company?.subdomain || 'apex'}`}
+                className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-brand-gold/40 text-brand-gold hover:bg-brand-gold/10 transition-colors hidden sm:inline-flex items-center gap-1.5"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Admin Portal</span>
+              </Link>
+            )}
 
             <button
               onClick={onLogout}
